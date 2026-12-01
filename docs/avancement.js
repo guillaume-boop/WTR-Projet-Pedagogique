@@ -41,12 +41,14 @@ window.AVANCEMENT = {
       "items": [
         { "t": "back/ : dépendances installées (express, cors, socket.io, typescript, tsx, prisma)", "ok": true },
         { "t": "back/package.json : scripts dev / build / start", "ok": true },
-        { "t": "back/tsconfig.json : rootDir src, outDir dist, types node", "ok": false },
+        { "t": "back/tsconfig.json : rootDir src, outDir dist, types node", "ok": true },
+        { "t": "back/package.json : \"type\": \"module\" (ESM)", "ok": true },
+        { "t": "back/tsconfig.json : \"include\": [\"src\"]", "ok": true },
         { "t": "back/ : prisma init fait (prisma/schema.prisma)", "ok": true },
-        { "t": "back/ : prisma.config.ts au bon nom + dotenv installé", "ok": false },
+        { "t": "back/ : prisma.config.ts au bon nom + dotenv installé", "ok": true },
         { "t": "back/src/server.ts : serveur Express de base", "ok": false },
         { "t": "front/ : projet Vite react-ts créé", "ok": true },
-        { "t": "front/ : socket.io-client + react-router-dom installés", "ok": false },
+        { "t": "front/ : socket.io-client + react-router-dom installés", "ok": true },
         { "t": "Proxy dans front/vite.config.ts : /api, /sse, /socket.io (ws: true)", "ok": true },
         { "t": "Vérif : requête 101 visible dans l'onglet Réseau (filtre WS)", "ok": false }
       ]
