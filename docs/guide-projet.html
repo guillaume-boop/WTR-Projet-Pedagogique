@@ -1,0 +1,868 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Web Temps Réel · Cours</title>
+<style>
+:root{
+  --bg:#f7f8fa;--panel:#fff;--panel2:#f0f2f5;--ink:#1d2230;--muted:#5d6678;--line:#e1e4ea;
+  --ws:#6d5df6;--ws-soft:#eeebff;--sse:#0e9f8e;--sse-soft:#ddf5f1;--http:#8790a3;--http-soft:#eceef2;
+  --hl:#e8590c;--ok:#2a9d55;--ok-soft:#e3f5ea;--warn:#c98400;--warn-soft:#fff4d9;
+  --code:#1f2430;--code-ink:#e6e8ef;--shadow:0 1px 2px rgba(0,0,0,.04),0 6px 20px rgba(0,0,0,.04);
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#111419;--panel:#1a1e26;--panel2:#232833;--ink:#e7e9ef;--muted:#99a2b4;--line:#2d3340;
+  --ws:#a093ff;--ws-soft:#2a2550;--sse:#40cfbc;--sse-soft:#163a35;--http:#8d96a8;--http-soft:#2a2f3a;
+  --hl:#ff8a4c;--ok-soft:#173526;--warn-soft:#3a2f12;--code:#0d1015;--shadow:none}}
+:root[data-theme="dark"]{
+  --bg:#111419;--panel:#1a1e26;--panel2:#232833;--ink:#e7e9ef;--muted:#99a2b4;--line:#2d3340;
+  --ws:#a093ff;--ws-soft:#2a2550;--sse:#40cfbc;--sse-soft:#163a35;--http:#8d96a8;--http-soft:#2a2f3a;
+  --hl:#ff8a4c;--ok-soft:#173526;--warn-soft:#3a2f12;--code:#0d1015;--shadow:none}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--ws)}
+code,pre,.mono{font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+p code,li code,td code{background:var(--panel2);padding:1px 5px;border-radius:5px;font-size:.88em}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--panel) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.bar{max-width:1280px;margin:auto;padding:10px 16px;display:flex;gap:12px;align-items:center}
+.brand{font-weight:800;letter-spacing:-.01em}
+.brand span{color:var(--muted);font-weight:500}
+.spacer{flex:1}
+#search{width:min(300px,45vw);padding:7px 10px;border:1px solid var(--line);border-radius:9px;background:var(--panel2);color:var(--ink);font:inherit;font-size:14px}
+.iconbtn{border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:9px;padding:6px 10px;cursor:pointer;font:inherit}
+.layout{max-width:1280px;margin:auto;padding:24px 16px 80px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:920px){.layout{grid-template-columns:1fr}.toc{position:static!important;max-height:none!important}}
+.toc{position:sticky;top:72px;max-height:calc(100vh - 92px);overflow:auto;font-size:14px}
+.toc a{display:block;text-decoration:none;color:var(--muted);padding:3px 8px;border-radius:7px;border-left:2px solid transparent}
+.toc a.ch{color:var(--ink);font-weight:700;margin-top:10px}
+.toc a.sec{padding-left:18px;font-size:13px}
+.toc a:hover{background:var(--panel2)}
+.toc a.cur{color:var(--ink);border-left-color:var(--hl);background:var(--panel2)}
+h1{font-size:30px;letter-spacing:-.02em;margin:0 0 6px}
+.lead{color:var(--muted);max-width:760px;margin:0 0 20px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;box-shadow:var(--shadow)}
+.pill{display:inline-flex;align-items:center;font-size:12px;font-weight:700;padding:2px 9px;border-radius:999px;white-space:nowrap}
+.p-ws{background:var(--ws-soft);color:var(--ws)}.p-sse{background:var(--sse-soft);color:var(--sse)}.p-http{background:var(--http-soft);color:var(--http)}
+.p-ban{background:var(--warn-soft);color:var(--warn)}
+table{border-collapse:collapse;width:100%;font-size:14.5px}
+th,td{border-bottom:1px solid var(--line);padding:8px 10px;text-align:left;vertical-align:top}
+th{font-size:12px;text-transform:uppercase;letter-spacing:.05em;color:var(--muted)}
+.tw{overflow-x:auto}
+.prog{height:10px;border-radius:999px;background:var(--panel2);overflow:hidden;margin:10px 0}
+.prog>div{height:100%;width:0;background:linear-gradient(90deg,var(--ws),var(--sse));transition:width .5s}
+.now{background:var(--panel2);border-left:4px solid var(--hl);border-radius:10px;padding:10px 14px;margin:0 0 10px}
+.now b.t{color:var(--hl);font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+details.step{border-bottom:1px solid var(--line)}
+details.step summary{cursor:pointer;list-style:none;display:flex;gap:10px;align-items:center;padding:8px 2px}
+details.step summary .st{width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:800;border:2px solid var(--line);color:var(--muted)}
+details.step.done summary .st{background:var(--ok);border-color:var(--ok);color:#fff}
+details.step.doing summary .st{border-color:var(--hl);color:var(--hl)}
+details.step.doing summary .tt{font-weight:700}
+details.step summary .cnt{margin-left:auto;font-size:12px;color:var(--muted)}
+details.step ul{list-style:none;margin:0 0 10px;padding-left:34px}
+details.step li{margin:3px 0;font-size:14.5px}
+details.step li.ok{color:var(--muted);text-decoration:line-through}
+details.step li::before{content:"○ ";color:var(--muted)}details.step li.ok::before{content:"✓ ";color:var(--ok)}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.chips button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:var(--panel2);color:var(--ink);border-radius:999px;padding:4px 12px;cursor:pointer;display:inline-flex;gap:6px;align-items:center}
+.chips button i{width:8px;height:8px;border-radius:50%}
+.chips button.on{border-color:var(--ink);background:var(--panel);box-shadow:0 0 0 1px var(--ink)}
+.chips .sep{width:100%;font-size:12px;color:var(--muted);margin-top:4px}
+.mapgrid{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:16px;align-items:start}
+@media(max-width:820px){.mapgrid{grid-template-columns:1fr}}
+#archi .node rect{fill:var(--panel);stroke:var(--line);stroke-width:1.5}
+#archi .edge{fill:none;stroke-width:2.5;transition:opacity .25s,stroke-width .25s}
+#archi .edge.ws{stroke:var(--ws)}#archi .edge.sse{stroke:var(--sse)}#archi .edge.http{stroke:var(--http);stroke-dasharray:6 5}#archi .edge.int{stroke:var(--http);stroke-dasharray:2 4}
+#archi.dim .edge{opacity:.12}#archi.dim .edge.on{opacity:1;stroke-width:4}
+#mapPanel h4{margin:0 0 6px;font-size:18px}
+#mapPanel p{margin:6px 0}
+#mapPanel .read a{display:block;text-decoration:none;font-weight:600;padding:3px 0}
+/* chapitres */
+.chapter{margin-top:42px;scroll-margin-top:72px}
+.chhead{display:flex;gap:16px;align-items:center;margin-bottom:6px}
+.chnum{flex:none;width:52px;height:52px;border-radius:14px;display:grid;place-items:center;font-weight:800;font-size:20px;color:#fff}
+.chhead h2{margin:0;font-size:25px;letter-spacing:-.02em}
+.chmeta{display:flex;gap:6px;flex-wrap:wrap;margin-top:4px;font-size:13px}
+.chmeta a{text-decoration:none}
+.intro{font-size:17px;color:var(--muted);margin:10px 0 16px;max-width:820px}
+section.sec{scroll-margin-top:72px;margin:0 0 14px}
+section.sec h3{margin:0 0 10px;font-size:18px;display:flex;justify-content:space-between;gap:12px;align-items:baseline}
+section.sec h3 a{font-size:12px;font-weight:600;color:var(--muted);text-decoration:none;white-space:nowrap}
+section.sec h3 a:hover{color:var(--ws)}
+section.sec p{margin:8px 0}
+ul.l,ol.l{padding-left:20px;margin:8px 0}ul.l li,ol.l li{margin:4px 0}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:16px;align-items:start}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px;margin:10px 0}
+.tiles>div{background:var(--panel2);border-radius:12px;padding:12px 14px}
+.tiles b{display:block;margin-bottom:2px}
+.tiles span{color:var(--muted);font-size:14px}
+.retenir{background:var(--ok-soft);border-radius:12px;padding:12px 16px;margin:12px 0}
+.retenir b.t{display:block;color:var(--ok);font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.retenir ul{margin:0;padding-left:18px}
+.attention{background:var(--warn-soft);border-radius:12px;padding:12px 16px;margin:12px 0}
+.attention b.t{color:var(--warn)}
+.projet{border:1.5px dashed var(--ws);border-radius:12px;padding:12px 16px;margin:12px 0}
+.projet b.t{display:block;color:var(--ws);font-size:13px;text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+details.exo{border:1px solid var(--line);border-radius:12px;margin:10px 0;background:var(--panel)}
+details.exo summary{cursor:pointer;padding:10px 14px;font-weight:600;list-style:none;display:flex;justify-content:space-between;gap:10px}
+details.exo summary::after{content:"＋";color:var(--muted)}
+details.exo[open] summary::after{content:"－"}
+details.exo>div{padding:0 14px 12px}
+details.exo .aside{background:var(--panel2);border-radius:10px;padding:10px 12px;font-size:14px;margin-top:8px}
+.big{font-size:64px;font-weight:900;color:var(--hl);line-height:1}
+/* code */
+.codebox{position:relative;margin:10px 0}
+.codebox .cap{font-size:12px;font-weight:700;color:var(--muted);margin-bottom:4px}
+pre{background:var(--code);color:var(--code-ink);padding:12px 14px;border-radius:10px;overflow:auto;font-size:13px;line-height:1.55;margin:0}
+.copy{position:absolute;right:8px;top:26px;font-size:11px;padding:3px 8px;border-radius:6px;border:1px solid #444b5c;background:#2d3343;color:#cfd3dd;cursor:pointer}
+.k{color:#c792ea}.s{color:#c3e88d}.c{color:#76819a;font-style:italic}.n{color:#f78c6c}
+/* schémas */
+.diag{background:var(--panel2);border-radius:12px;padding:10px;overflow-x:auto;margin:10px 0}
+.diag svg{display:block;width:100%;min-width:480px}
+svg text{fill:var(--ink);font-family:system-ui,sans-serif}
+.spectrum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:10px 0 4px}
+@media(max-width:720px){.spectrum{grid-template-columns:1fr 1fr}}
+.spectrum>div{border-radius:12px;padding:12px;background:var(--panel2);border-top:4px solid}
+.spectrum b{display:block}.spectrum span{font-size:14px;color:var(--muted)}
+.axis{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);border-top:2px solid var(--ink);padding-top:6px;margin-top:6px}
+.dotsgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:10px;margin:10px 0}
+.dotsgrid>div{background:var(--panel2);border-radius:12px;padding:12px}
+.dots{display:flex;gap:10px;margin-top:8px}
+.dots span{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;color:var(--muted)}
+.dots i{width:28px;height:28px;border-radius:50%;border:2px solid var(--http)}
+.dots i.me{background:var(--hl);border-color:var(--hl)}.dots i.rx{background:var(--sse);border-color:var(--sse)}
+.hidden{display:none!important}
+mark{background:var(--warn-soft);color:inherit;border-radius:3px}
+#nores{display:none;color:var(--muted);margin-top:30px}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <marker id="m-ink" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
+    <marker id="m-hl" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--hl)"/></marker>
+    <marker id="m-muted" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--http)"/></marker>
+    <marker id="m-ws" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--ws)"/></marker>
+    <marker id="m-sse" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" style="fill:var(--sse)"/></marker>
+  </defs>
+</svg>
+
+<header>
+  <div class="bar">
+    <div class="brand">Web Temps Réel <span>· le cours, mis en forme</span></div>
+    <span class="spacer"></span>
+    <input id="search" placeholder="Filtrer le cours… (Ctrl+K)" autocomplete="off">
+    <button class="iconbtn" id="theme" title="Clair / sombre">◐</button>
+  </div>
+</header>
+
+<div class="layout">
+  <nav class="card toc" id="toc"></nav>
+  <main>
+    <h1>Web Temps Réel</h1>
+    <p class="lead">Le cours d'Alexandre BAUDRY (ESGI), réorganisé par notion. Les liens <b>p.N</b> ouvrent la slide d'origine dans <a href="ressource.pdf" target="_blank">ressource.pdf</a>. La transcription brute est dans <a href="ressource.md" target="_blank">ressource.md</a>, le sujet dans <a href="problematique.md" target="_blank">problematique.md</a>.</p>
+
+    <div class="card" id="suivi" style="margin-bottom:16px">
+      <div style="display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:baseline">
+        <h3 style="margin:0">Avancement du projet</h3>
+        <span id="suiviMeta" style="color:var(--muted);font-size:13px"></span>
+      </div>
+      <div class="prog"><div id="suiviBar"></div></div>
+      <div id="suiviNow"></div>
+      <div id="suiviList"></div>
+    </div>
+
+    <div class="card" id="map">
+      <h3 style="margin:0 0 4px">Carte du projet</h3>
+      <p style="margin:0 0 10px;color:var(--muted);font-size:14px">Clique une fonctionnalité : le chemin des données s'allume et les chapitres du cours à lire s'affichent.</p>
+      <div class="chips" id="chips"></div>
+      <div class="mapgrid">
+        <div class="diag" style="margin:0">
+          <svg id="archi" viewBox="0 0 700 300">
+            <g class="node"><rect x="10" y="20" width="170" height="90" rx="12"/><text x="95" y="62" text-anchor="middle" font-weight="700">Navigateur</text><text x="95" y="82" text-anchor="middle" font-size="13" style="fill:var(--muted)">USER</text></g>
+            <g class="node"><rect x="10" y="190" width="170" height="90" rx="12"/><text x="95" y="232" text-anchor="middle" font-weight="700">Navigateur</text><text x="95" y="252" text-anchor="middle" font-size="13" style="fill:var(--muted)">ADMIN</text></g>
+            <g class="node"><rect x="290" y="10" width="230" height="280" rx="14" style="fill:var(--panel2)"/><text x="305" y="30" font-size="12" font-weight="700" style="fill:var(--muted)">SERVEUR</text></g>
+            <g class="node"><rect x="305" y="40" width="200" height="60" rx="10"/><text x="405" y="68" text-anchor="middle" font-weight="700" style="fill:var(--ws)">WebSocket</text><text x="405" y="87" text-anchor="middle" font-size="12" style="fill:var(--muted)">socket.io · rooms</text></g>
+            <g class="node"><rect x="305" y="120" width="200" height="60" rx="10"/><text x="405" y="148" text-anchor="middle" font-weight="700" style="fill:var(--sse)">SSE</text><text x="405" y="167" text-anchor="middle" font-size="12" style="fill:var(--muted)">flux text/event-stream</text></g>
+            <g class="node"><rect x="305" y="200" width="200" height="60" rx="10"/><text x="405" y="228" text-anchor="middle" font-weight="700">HTTP</text><text x="405" y="247" text-anchor="middle" font-size="12" style="fill:var(--muted)">routes classiques</text></g>
+            <g class="node"><rect x="590" y="110" width="100" height="80" rx="12"/><text x="640" y="155" text-anchor="middle" font-weight="700">BDD</text></g>
+            <path class="edge ws" id="e-u-ws" d="M180,62 L303,68" marker-start="url(#m-ws)" marker-end="url(#m-ws)"/>
+            <path class="edge ws" id="e-a-ws" d="M180,215 C245,215 245,84 303,84" marker-start="url(#m-ws)" marker-end="url(#m-ws)"/>
+            <path class="edge sse" id="e-sse-u" d="M305,142 C245,142 245,95 182,95" marker-end="url(#m-sse)"/>
+            <path class="edge sse" id="e-sse-a" d="M305,160 C245,160 245,245 182,245" marker-end="url(#m-sse)"/>
+            <path class="edge http" id="e-a-http" d="M180,262 L303,238" marker-end="url(#m-muted)"/>
+            <path class="edge http" id="e-db" d="M520,150 L588,150" marker-start="url(#m-muted)" marker-end="url(#m-muted)"/>
+            <path class="edge int" id="i-ws-sse" d="M470,100 L470,118" marker-end="url(#m-muted)"/>
+            <path class="edge int" id="i-http-sse" d="M340,200 L340,182" marker-end="url(#m-muted)"/>
+          </svg>
+        </div>
+        <div id="mapPanel"></div>
+      </div>
+    </div>
+
+    <div id="course"></div>
+    <p id="nores">Aucune section ne correspond à ce filtre.</p>
+  </main>
+</div>
+
+<!-- ===== Code des slides (recopié tel quel) ===== -->
+<textarea hidden id="c10a">GET /users/42 HTTP/1.1
+Host: localhost:3000
+Accept: application/json
+User-Agent: curl/8.7.1
+
+(pas de body pour un GET)</textarea>
+<textarea hidden id="c10b">HTTP/1.1 200 OK
+Content-Type: application/json
+Content-Length: 61
+
+{"id":42,"name":"Ada",
+ "username":"ada",
+ "email":"ada@esgi.fr"}</textarea>
+<textarea hidden id="c14">mkdir wtr-server && cd wtr-server
+npm init -y
+npm i express cors
+npm i -D typescript tsx @types/node \
+  @types/express @types/cors
+npx tsc --init
+
+# package.json
+"scripts": {
+  "dev": "tsx watch src/server.ts"
+}
+
+# arborescence
+wtr-server/
+├─ src/server.ts
+├─ public/index.html
+├─ data/db.json
+└─ package.json</textarea>
+<textarea hidden id="c15">import express from "express";
+import cors from "cors";
+
+const app = express();
+app.use(cors());
+app.use(express.json());
+app.use(express.static("public"));
+
+// renvoie le serveur HTTP, pour socket.io
+const PORT = Number(process.env.PORT) || 3000;
+export const server = app.listen(PORT, () =>
+  console.log(`http://localhost:${PORT}`));</textarea>
+<textarea hidden id="c23s">// une nouvelle donnée toutes les 5 s
+setInterval(async () => {
+  await db.push("/users[]", fakeUser());
+}, 5000);
+
+// route déjà codée en séance 1
+app.get("/users", async (_req, res) => {
+  res.json(await db.getData("/users"));
+});</textarea>
+<textarea hidden id="c23c">const seen = new Set<number>();
+
+setInterval(async () => {
+  const res = await fetch("/users");
+  const list: User[] = await res.json();
+  for (const u of list) {
+    if (seen.has(u.id)) continue;
+    seen.add(u.id);
+    render(u);
+  }
+}, 1000);</textarea>
+<textarea hidden id="c29">async function poll(signal: AbortSignal) {
+  try {
+    const res = await fetch("/users/poll", { signal });
+    if (res.status === 200) render(await res.json());
+  } catch {
+    // réseau coupé : on patiente 2 s
+    await new Promise((r) => setTimeout(r, 2000));
+  } finally {
+    // relance dans tous les cas : 200, 204 ou erreur
+    if (!signal.aborted) poll(signal);
+  }
+}
+
+const ctrl = new AbortController();
+poll(ctrl.signal);
+window.addEventListener("pagehide", () => ctrl.abort());</textarea>
+<textarea hidden id="c30">const waiting = new Map<Response, NodeJS.Timeout>();
+
+app.get("/users/poll", (_req, res) => {
+  const timer = setTimeout(() => res.status(204).end(), 30_000);
+  waiting.set(res, timer);
+  res.on("close", () => {
+    clearTimeout(timer);
+    waiting.delete(res);
+  });
+});
+
+function notify(list: User[]) {
+  for (const [res, timer] of waiting) {
+    clearTimeout(timer);
+    res.json(list);
+  }
+  waiting.clear();
+}</textarea>
+<textarea hidden id="c37">id: 42
+event: user-added
+data: {"id":42,"name":"Ada"}
+
+id: 43
+event: user-deleted
+data: {"id":7}
+</textarea>
+<textarea hidden id="c38">const source = new EventSource("/users/stream");
+
+source.addEventListener("user-added", (e) => {
+  const user: User = JSON.parse(e.data);
+  render(user);
+});
+
+source.addEventListener("user-deleted", (e) => {
+  remove(JSON.parse(e.data).id);
+});
+
+source.onerror = () => {
+  console.log("Coupure, reconnexion automatique…");
+};</textarea>
+<textarea hidden id="c39">const clients = new Set<Response>();
+
+app.get("/users/stream", (_req, res) => {
+  res.writeHead(200, {
+    "Content-Type": "text/event-stream",
+    "Cache-Control": "no-cache",
+    Connection: "keep-alive",
+  });
+  res.flushHeaders();
+  clients.add(res);
+  res.on("close", () => clients.delete(res));
+});
+
+let id = 0;
+function broadcast(event: string, data: unknown) {
+  const msg = `id: ${++id}\nevent: ${event}\ndata: ${JSON.stringify(data)}\n\n`;
+  for (const res of clients) res.write(msg);
+}</textarea>
+<textarea hidden id="c50s">// npm i socket.io
+import { Server } from "socket.io";
+
+const io = new Server(server, {
+  cors: { origin: "*" },
+});
+
+io.on("connection", (socket) => {
+  console.log("Connecté :", socket.id);
+  socket.on("disconnect", () => {
+    console.log("Parti :", socket.id);
+  });
+});</textarea>
+<textarea hidden id="c50c"><script src="/socket.io/socket.io.js">
+</script>
+<script>
+  const socket = io();
+
+  socket.on("connect", () => {
+    console.log("Connecté :", socket.id);
+  });
+</script></textarea>
+<textarea hidden id="c52c">// envoi simple
+socket.emit("hello", "Salut !");
+
+// envoi avec accusé de réception
+socket.emit("sum", { a: 2, b: 3 },
+  (reply) => {
+    // { a: 2, b: 3, total: 5 }
+    console.log(reply);
+  });</textarea>
+<textarea hidden id="c52s">socket.on("hello", (text: string) => {
+  socket.emit("welcome", "Bienvenue");
+});
+
+socket.on("sum", ({ a, b }, ack) => {
+  ack({ a, b, total: a + b });
+});</textarea>
+<textarea hidden id="c57s">io.on("connection", (socket) => {
+  socket.on("chat:message",
+    (text: string) => {
+      io.emit("chat:message", {
+        from: socket.id,
+        text,
+      });
+    });
+});</textarea>
+<textarea hidden id="c57c">form.addEventListener("submit", (e) => {
+  e.preventDefault();
+  socket.emit("chat:message",
+    input.value);
+  input.value = "";
+});
+
+socket.on("chat:message",
+  ({ from, text }) => {
+    append(`${from} : ${text}`);
+  });</textarea>
+<textarea hidden id="c59">// serveur
+socket.on("chat:private", ({ to, text }) => {
+  io.to(to).emit("chat:private", {
+    from: socket.id,
+    text,
+  });
+});
+
+// client
+socket.emit("chat:private",
+  { to: "Xk3…", text: "Salut" });</textarea>
+<textarea hidden id="c64">socket.on("room:join", (room: string) => {
+  socket.join(room);
+  socket.to(room).emit("room:info", `${socket.id} a rejoint ${room}`);
+});
+
+socket.on("room:leave", (room: string) => {
+  socket.leave(room);
+});
+
+socket.on("room:message", ({ room, text }) => {
+  io.to(room).emit("room:message", { room, from: socket.id, text });
+});</textarea>
+<textarea hidden id="c66">const chat = io.of("/chat");
+const admin = io.of("/admin");
+
+chat.on("connection", (socket) => {
+  /* … */
+});
+admin.on("connection", (socket) => {
+  /* … */
+});
+
+// côté client
+const adminSocket = io("/admin", {
+  auth: { token },
+});</textarea>
+<textarea hidden id="c67">admin.use((socket, next) => {
+  const token = socket.handshake.auth.token;
+  if (token !== process.env.ADMIN_TOKEN) {
+    return next(new Error("unauthorized"));
+  }
+  next();
+});
+
+// côté client
+adminSocket.on("connect_error", (err) => {
+  console.error(err.message); // "unauthorized"
+});</textarea>
+<textarea hidden id="c74">const votes: Record<string, number> = {
+  Polling: 0, SSE: 0, WebSocket: 0,
+};
+
+io.on("connection", (socket) => {
+  // l'état actuel pour le nouvel arrivant
+  socket.emit("results", votes);
+
+  socket.on("vote", (choice: string) => {
+    // choix inconnu : on ignore
+    if (!(choice in votes)) return;
+    votes[choice]++;
+    io.emit("results", votes);
+  });
+});</textarea>
+<textarea hidden id="c75"><button data-choice="Polling">Polling</button>
+<button data-choice="SSE">SSE</button>
+<button data-choice="WebSocket">WebSocket</button>
+<ul id="results"></ul>
+
+<script src="/socket.io/socket.io.js"></script>
+<script>
+  const socket = io();
+  for (const btn of document.querySelectorAll("button")) {
+    btn.onclick = () => socket.emit("vote", btn.dataset.choice);
+  }
+  socket.on("results", (votes) => {
+    document.querySelector("#results").innerHTML = Object.entries(votes)
+      .map(([choice, n]) => `<li>${choice} : ${n}</li>`).join("");
+  });
+</script></textarea>
+
+<script src="avancement.js"></script>
+<script>
+/* ---------- outils ---------- */
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const esc = (s) => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const COLOR = { http: "var(--http)", sse: "var(--sse)", ws: "var(--ws)", mix: "var(--hl)" };
+
+function hl(src) {
+  const re = /(\/\/.*$|^#.*$)|("(?:[^"\\\n]|\\.)*"|`(?:[^`\\]|\\.)*`|'(?:[^'\\\n]|\\.)*')|\b(const|let|async|await|function|return|if|for|of|new|import|from|export|in|continue|try|catch|finally)\b|\b(\d[\d_]*)\b/gm;
+  let out = "", last = 0, m;
+  while ((m = re.exec(src))) {
+    out += esc(src.slice(last, m.index));
+    out += `<span class="${m[1] ? "c" : m[2] ? "s" : m[3] ? "k" : "n"}">${esc(m[0])}</span>`;
+    last = re.lastIndex;
+  }
+  return out + esc(src.slice(last));
+}
+const code = (id, cap) => `<div class="codebox"><div class="cap">${cap}</div><button class="copy" data-copy="${id}">copier</button><pre>${hl(document.getElementById(id).value)}</pre></div>`;
+const pg = (p) => `<a href="ressource.pdf#page=${p}" target="_blank">p.${p} ↗</a>`;
+
+/* Diagramme de séquence : lanes = ["Client","Serveur"], steps = [de, vers, texte, style] */
+function seq(lanes, steps) {
+  const W = 600, x = lanes.length === 2 ? [90, 510] : [80, 300, 520], R = 40, T = 50, H = T + steps.length * R + 10;
+  const st = { ink: ["var(--ink)", "m-ink", ""], hl: ["var(--hl)", "m-hl", ""], dash: ["var(--http)", "m-muted", 'stroke-dasharray="6 4"'], ws: ["var(--ws)", "m-ws", ""], sse: ["var(--sse)", "m-sse", ""] };
+  let s = `<svg viewBox="0 0 ${W} ${H}">`;
+  lanes.forEach((l, i) => {
+    s += `<rect x="${x[i] - 70}" y="6" width="140" height="28" rx="8" style="fill:var(--panel);stroke:var(--line)"/><text x="${x[i]}" y="25" text-anchor="middle" font-size="13" font-weight="700">${esc(l)}</text>`;
+    s += `<line x1="${x[i]}" y1="34" x2="${x[i]}" y2="${H}" style="stroke:var(--line)" stroke-dasharray="3 4"/>`;
+  });
+  steps.forEach(([a, b, t, k = "ink"], i) => {
+    const y = T + i * R + 16;
+    if (a === b) {
+      s += `<rect x="${x[a] - 110}" y="${y - 15}" width="220" height="24" rx="6" style="fill:var(--warn-soft);stroke:var(--warn)"/><text x="${x[a]}" y="${y + 1}" text-anchor="middle" font-size="12">${esc(t)}</text>`;
+      return;
+    }
+    const [c, m, d] = st[k], x1 = x[a] + (b > a ? 3 : -3), x2 = x[b] + (b > a ? -5 : 5);
+    s += `<line x1="${x1}" y1="${y}" x2="${x2}" y2="${y}" stroke-width="2" style="stroke:${c}" ${d} marker-end="url(#${m})"/>`;
+    s += `<text x="${(x1 + x2) / 2}" y="${y - 7}" text-anchor="middle" font-size="12.5" class="mono" ${k === "hl" ? 'style="fill:var(--hl)" font-weight="700"' : ""}>${esc(t)}</text>`;
+  });
+  return `<div class="diag">${s}</svg></div>`;
+}
+
+/* ---------- schémas dessinés ---------- */
+const SVG_LP = `<svg viewBox="0 0 900 230">
+<text x="20" y="64" font-weight="700">Client</text><text x="20" y="184" font-weight="700">Serveur</text>
+<line x1="100" y1="60" x2="890" y2="60" style="stroke:var(--line)"/><line x1="100" y1="180" x2="890" y2="180" style="stroke:var(--line)"/>
+<rect x="130" y="172" width="170" height="16" rx="3" style="fill:var(--sse);opacity:.55"/><rect x="340" y="172" width="290" height="16" rx="3" style="fill:var(--sse);opacity:.55"/><rect x="720" y="172" width="170" height="16" rx="3" style="fill:var(--sse);opacity:.2"/>
+<line x1="130" y1="60" x2="130" y2="168" stroke-width="2" style="stroke:var(--ink)" marker-end="url(#m-ink)"/><text x="138" y="96" font-size="12" class="mono">GET /users/poll</text>
+<line x1="340" y1="60" x2="340" y2="168" stroke-width="2" style="stroke:var(--ink)" marker-end="url(#m-ink)"/><text x="348" y="96" font-size="12" class="mono">GET /users/poll</text>
+<line x1="720" y1="60" x2="720" y2="168" stroke-width="2" style="stroke:var(--ink)" marker-end="url(#m-ink)"/><text x="728" y="96" font-size="12" class="mono">GET /users/poll</text>
+<line x1="300" y1="172" x2="300" y2="64" stroke-width="2.5" style="stroke:var(--hl)" marker-end="url(#m-hl)"/><circle cx="300" cy="180" r="7" style="fill:var(--hl)"/>
+<text x="292" y="146" text-anchor="end" font-size="12" font-weight="700" style="fill:var(--hl)">200 + données</text>
+<line x1="630" y1="172" x2="630" y2="64" stroke-width="2" stroke-dasharray="6 4" style="stroke:var(--http)" marker-end="url(#m-muted)"/><text x="622" y="146" text-anchor="end" font-size="12" style="fill:var(--muted)">204 No Content</text>
+<text x="315" y="30" text-anchor="middle" font-size="12" style="fill:var(--muted)">finally → relance</text><line x1="315" y1="36" x2="332" y2="58" style="stroke:var(--http)"/>
+<text x="675" y="30" text-anchor="middle" font-size="12" style="fill:var(--muted)">finally → relance</text><line x1="675" y1="36" x2="712" y2="58" style="stroke:var(--http)"/>
+<text x="140" y="212" font-size="12" font-style="italic" style="fill:var(--muted)">en attente…</text>
+<text x="485" y="212" text-anchor="middle" font-size="12" font-style="italic" style="fill:var(--muted)">30 s sans nouveauté → timeout</text><text x="890" y="212" text-anchor="end" font-size="12" style="fill:var(--muted)">temps →</text></svg>`;
+const SVG_ROOMS = `<svg viewBox="0 0 520 160">
+<rect x="10" y="10" width="270" height="140" rx="14" stroke-width="2" stroke-dasharray="7 5" style="fill:var(--sse-soft);stroke:var(--sse)"/><text x="26" y="36" font-weight="700" class="mono" style="fill:var(--sse)">room « js »</text>
+<circle cx="65" cy="95" r="24" style="fill:var(--sse)"/><text x="65" y="100" text-anchor="middle" font-weight="700" style="fill:#fff">A</text>
+<circle cx="145" cy="95" r="24" style="fill:var(--sse)"/><text x="145" y="100" text-anchor="middle" font-weight="700" style="fill:#fff">B</text>
+<circle cx="225" cy="95" r="24" style="fill:var(--sse)"/><text x="225" y="100" text-anchor="middle" font-weight="700" style="fill:#fff">C</text>
+<rect x="300" y="10" width="210" height="140" rx="14" stroke-width="2" stroke-dasharray="7 5" style="fill:var(--panel);stroke:var(--http)"/><text x="316" y="36" font-weight="700" class="mono" style="fill:var(--muted)">room « php »</text>
+<circle cx="365" cy="95" r="24" style="fill:var(--http)"/><text x="365" y="100" text-anchor="middle" font-weight="700" style="fill:#fff">C</text>
+<circle cx="445" cy="95" r="24" style="fill:var(--http)"/><text x="445" y="100" text-anchor="middle" font-weight="700" style="fill:#fff">D</text></svg>`;
+const SVG_MERCURE = `<svg viewBox="0 0 560 220">
+<rect x="10" y="85" width="120" height="50" rx="10" style="fill:var(--panel);stroke:var(--line)"/><text x="70" y="115" text-anchor="middle" font-weight="700">Back</text>
+<line x1="130" y1="110" x2="196" y2="110" stroke-width="2" style="stroke:var(--ink)" marker-end="url(#m-ink)"/><text x="163" y="100" text-anchor="middle" font-size="12" class="mono">POST</text>
+<rect x="200" y="85" width="110" height="50" rx="10" style="fill:var(--ink)"/><text x="255" y="115" text-anchor="middle" font-weight="700" style="fill:var(--panel)">Hub</text>
+<g font-weight="700"><rect x="420" y="10" width="130" height="46" rx="10" style="fill:var(--panel);stroke:var(--line)"/><text x="485" y="38" text-anchor="middle">Client</text>
+<rect x="420" y="87" width="130" height="46" rx="10" style="fill:var(--panel);stroke:var(--line)"/><text x="485" y="115" text-anchor="middle">Client</text>
+<rect x="420" y="164" width="130" height="46" rx="10" style="fill:var(--panel);stroke:var(--line)"/><text x="485" y="192" text-anchor="middle">Client</text></g>
+<path d="M310,110 C360,110 370,33 416,33" fill="none" stroke-width="2" style="stroke:var(--sse)" marker-end="url(#m-sse)"/><line x1="310" y1="110" x2="416" y2="110" stroke-width="2" style="stroke:var(--sse)" marker-end="url(#m-sse)"/><path d="M310,110 C360,110 370,187 416,187" fill="none" stroke-width="2" style="stroke:var(--sse)" marker-end="url(#m-sse)"/>
+<text x="360" y="215" text-anchor="middle" font-size="12" font-weight="700" class="mono" style="fill:var(--sse)">SSE</text></svg>`;
+const SVG_VOTE = `<svg viewBox="0 0 560 250">
+<rect x="200" y="10" width="160" height="46" rx="10" style="fill:var(--panel);stroke:var(--line)"/><text x="280" y="38" text-anchor="middle" font-weight="700">Serveur</text>
+<g font-weight="700"><rect x="20" y="194" width="140" height="46" rx="10" style="fill:var(--panel);stroke:var(--line)"/><text x="90" y="222" text-anchor="middle">Client A</text>
+<rect x="210" y="194" width="140" height="46" rx="10" style="fill:var(--panel);stroke:var(--line)"/><text x="280" y="222" text-anchor="middle">Client B</text>
+<rect x="400" y="194" width="140" height="46" rx="10" style="fill:var(--panel);stroke:var(--line)"/><text x="470" y="222" text-anchor="middle">Client C</text></g>
+<line x1="70" y1="192" x2="232" y2="62" stroke-width="2.5" style="stroke:var(--hl)" marker-end="url(#m-hl)"/><text x="108" y="122" font-weight="700" class="mono" style="fill:var(--hl)">vote</text>
+<line x1="268" y1="58" x2="112" y2="190" stroke-width="2.5" style="stroke:var(--ws)" marker-end="url(#m-ws)"/><line x1="283" y1="58" x2="283" y2="190" stroke-width="2.5" style="stroke:var(--ws)" marker-end="url(#m-ws)"/><line x1="298" y1="58" x2="458" y2="190" stroke-width="2.5" style="stroke:var(--ws)" marker-end="url(#m-ws)"/>
+<text x="398" y="122" font-weight="700" class="mono" style="fill:var(--ws)">results</text></svg>`;
+const SVG_NS = `<svg viewBox="0 0 600 170">
+<rect x="10" y="50" width="120" height="70" rx="10" style="fill:var(--panel);stroke:var(--line)"/><text x="70" y="90" text-anchor="middle" font-weight="700">Navigateur</text>
+<rect x="470" y="20" width="120" height="130" rx="10" style="fill:var(--panel);stroke:var(--line)"/><text x="530" y="40" text-anchor="middle" font-weight="700">Serveur</text>
+<rect x="485" y="55" width="90" height="34" rx="8" style="fill:var(--ws-soft)"/><text x="530" y="77" text-anchor="middle" class="mono" font-size="13" style="fill:var(--ws)">/</text>
+<rect x="485" y="100" width="90" height="34" rx="8" style="fill:var(--warn-soft)"/><text x="530" y="122" text-anchor="middle" class="mono" font-size="13" style="fill:var(--warn)">/admin</text>
+<rect x="130" y="62" width="340" height="46" rx="23" style="fill:var(--panel2);stroke:var(--line)"/>
+<text x="300" y="56" text-anchor="middle" font-size="12" style="fill:var(--muted)">une seule connexion physique</text>
+<line x1="140" y1="76" x2="482" y2="72" stroke-width="2" style="stroke:var(--ws)" marker-end="url(#m-ws)" marker-start="url(#m-ws)"/>
+<line x1="140" y1="94" x2="482" y2="116" stroke-width="2" style="stroke:var(--warn)" stroke-dasharray="6 4"/>
+<text x="300" y="140" text-anchor="middle" font-size="12" style="fill:var(--muted)">deux canaux logiques, chacun ses événements, rooms et middlewares</text></svg>`;
+
+/* ---------- blocs ---------- */
+const P = (h) => `<p>${h}</p>`;
+const UL = (a) => `<ul class="l">${a.map((x) => `<li>${x}</li>`).join("")}</ul>`;
+const OL = (a) => `<ol class="l">${a.map((x) => `<li>${x}</li>`).join("")}</ol>`;
+const COLS = (...c) => `<div class="cols">${c.map((x) => `<div>${x}</div>`).join("")}</div>`;
+const TILES = (a) => `<div class="tiles">${a.map(([t, d]) => `<div><b>${t}</b><span>${d}</span></div>`).join("")}</div>`;
+const TABLE = (h, rows) => `<div class="tw"><table><tr>${h.map((x) => `<th>${x}</th>`).join("")}</tr>${rows.map((r) => `<tr>${r.map((x) => `<td>${x}</td>`).join("")}</tr>`).join("")}</table></div>`;
+const RETENIR = (a) => `<div class="retenir"><b class="t">À retenir</b>${UL(a)}</div>`;
+const ATTENTION = (h) => `<div class="attention"><b class="t">Attention · </b>${h}</div>`;
+const DIAG = (svg) => `<div class="diag">${svg}</div>`;
+const EXO = (n, p, items, at, ad) => `<details class="exo"><summary>Exercice du cours ${n} <span style="font-weight:400;color:var(--muted)">· p.${p}</span></summary><div>${OL(items)}${at ? `<div class="aside"><b>${at} :</b> ${ad}</div>` : ""}</div></details>`;
+const SPECTRUM = `<div class="spectrum">${[["Polling", "Le client redemande à intervalle fixe", "HTTP", "var(--hl)"], ["Long Polling", "Le serveur répond quand il a du neuf", "HTTP", "var(--hl)"], ["SSE", "Le serveur pousse sur une connexion ouverte", "HTTP", "var(--sse)"], ["WebSocket", "Les deux côtés envoient quand ils veulent", "TCP", "var(--ws)"]].map(([t, d, b, c]) => `<div style="border-top-color:${c}"><b>${t}</b><span>${d}</span><div class="mono" style="font-size:12px;margin-top:6px;font-weight:700">${b}</div></div>`).join("")}</div><div class="axis"><span>pseudo temps réel</span><span>vrai temps réel, bidirectionnel →</span></div>`;
+const DOTS = `<div class="dotsgrid">${[["socket.emit", "seulement ce client", [1, 0, 0, 0]], ["socket.broadcast.emit", "tous, sauf l'émetteur", [0, 1, 1, 1]], ["io.emit", "tout le monde", [1, 1, 1, 1]], ["io.to(id).emit", "un client précis", [0, 0, 1, 0]]].map(([m, d, r]) => `<div><b class="mono">${m}</b> <span style="color:var(--muted);font-size:14px">${d}</span><div class="dots">${["Moi", "A", "B", "C"].map((n, i) => `<span><i class="${r[i] ? (i ? "rx" : "me") : ""}"></i>${n}</span>`).join("")}</div></div>`).join("")}</div><p style="font-size:14px;color:var(--muted)">Pastille pleine : le client reçoit. « Moi » est le client qui a déclenché l'envoi.</p>`;
+
+/* ---------- le projet → le cours ---------- */
+/* f : nom · tech · pts · ce qui circule · chemins allumés · chapitres à lire */
+const PROJET = [
+  { f: "Salon en direct", tech: "ws", pts: "2 pts", what: "Le user rejoint un salon, envoie et reçoit les messages des autres membres, et voit qui est connecté.", edges: ["e-u-ws", "e-db"], read: [["ch-ws", "WebSocket et socket.io"], ["ch-dest", "Rooms, liste des connectés"]] },
+  { f: "Interaction en direct", tech: "ws", pts: "2 pts", what: "Le user envoie une action, le serveur la valide et répond (confirmation ou refus motivé), puis tout le salon voit le résultat.", edges: ["e-u-ws", "e-db"], read: [["ch-ws", "emit + accusé de réception"], ["ch-tout", "Le motif du sondage"]] },
+  { f: "Fil d'actualités", tech: "sse", pts: "1 pt", what: "Le serveur pousse chaque nouvelle actu aux users, sur un flux ouvert.", edges: ["e-sse-u"], read: [["ch-sse", "Server-Sent Events"]] },
+  { f: "Notifications", tech: "sse", pts: "2 pts", what: "Le serveur pousse à UN user ce qui le concerne, quelle que soit la page. Le déclencheur vient souvent d'une action WebSocket d'un autre user.", edges: ["i-ws-sse", "e-sse-u"], read: [["ch-sse", "SSE, forces et limites"]] },
+  { f: "Publication d'actualités", tech: "sse", pts: "1 pt", what: "L'admin envoie l'actu au serveur, qui la rediffuse en SSE à tous les users. SSE étant à sens unique, l'envoi de l'admin passe ailleurs.", edges: ["e-a-http", "i-http-sse", "e-sse-u", "e-db"], read: [["ch-http", "Routes et codes HTTP"], ["ch-sse", "broadcast SSE"]] },
+  { f: "Tableau de bord", tech: "sse", pts: "1 pt", what: "Le serveur pousse à l'admin l'activité : connectés, activité de chaque salon.", edges: ["i-ws-sse", "e-sse-a"], read: [["ch-sse", "Server-Sent Events"], ["ch-dest", "Les rooms sont côté serveur"]] },
+  { f: "Modération", tech: "ws", pts: "1 pt", what: "L'admin demande l'exclusion d'un user ; le serveur le retire du salon et l'empêche d'y écrire.", edges: ["e-a-ws", "e-u-ws", "e-db"], read: [["ch-orga", "Namespaces et middlewares"], ["ch-dest", "join / leave"]] },
+  { f: "En train d'écrire", tech: "ws", pts: "0,5", bonus: 1, what: "Indication « X écrit… » envoyée aux autres membres du salon.", edges: ["e-u-ws"], read: [["ch-dest", "socket.to(room)"]] },
+  { f: "Messages privés", tech: "ws", pts: "0,5", bonus: 1, what: "Message reçu par un seul membre, sur tous ses onglets.", edges: ["e-u-ws"], read: [["ch-dest", "io.to(id), l'id qui change"]] },
+  { f: "Envoi d'images", tech: "ws", pts: "0,5", bonus: 1, what: "Image envoyée par la connexion WebSocket, sans upload HTTP.", edges: ["e-u-ws"], read: [["ch-ws", "socket.io"], ["ch-sse", "Pourquoi pas SSE : pas de binaire"]] },
+  { f: "Reprise après coupure", tech: "ws", pts: "0,5", bonus: 1, what: "Après une coupure, le user rejoint seul ses salons et récupère les messages manqués.", edges: ["e-u-ws", "e-db"], read: [["ch-ws", "Reconnexion de socket.io"], ["ch-sse", "L'idée de Last-Event-ID"]] },
+  { f: "Site déployé", tech: "http", pts: "1 pt", bonus: 1, what: "Tout doit marcher en ligne : certains hébergeurs coupent les connexions longues.", edges: ["e-u-ws", "e-a-ws", "e-sse-u", "e-sse-a", "e-a-http", "e-db"], read: [["ch-ws", "Upgrade, réseaux filtrants"], ["ch-avant", "Timeout des proxys"]] }
+];
+const TECHNAME = { ws: "WebSocket", sse: "SSE", http: "—" };
+function pickFeature(i) {
+  const p = PROJET[i];
+  $$("#chips button").forEach((b) => b.classList.toggle("on", +b.dataset.i === i));
+  $("#archi").classList.add("dim");
+  $$("#archi .edge").forEach((e) => e.classList.toggle("on", p.edges.includes(e.id)));
+  $("#mapPanel").innerHTML = `<h4>${p.f}</h4>
+    <div style="display:flex;gap:6px;flex-wrap:wrap">${p.tech !== "http" ? `<span class="pill p-${p.tech}">${TECHNAME[p.tech]}</span>` : ""}<span class="pill p-http">${p.bonus ? "bonus · " : ""}${p.pts}</span></div>
+    <p>${p.what}</p>
+    <div class="read"><b style="font-size:13px;color:var(--muted)">À LIRE DANS LE COURS</b>${p.read.map(([id, l]) => `<a href="#${id}">${CH.find((c) => c.id === id).n} · ${l} →</a>`).join("")}</div>`;
+}
+
+/* ---------- le cours ---------- */
+const CH = [
+{ id: "ch-http", n: 1, t: "HTTP, et pourquoi il ne suffit pas", tech: "http", seance: "Séance 1", pages: [7, 16],
+  intro: "Tout le web temps réel part d'une limite de HTTP : le serveur ne peut jamais parler le premier. Ce chapitre pose le vocabulaire (requête, réponse, codes) et le serveur Express qui sert de base à tout le reste.",
+  secs: [
+  { h: "Le modèle requête / réponse", p: 8, html: () => COLS(
+      UL(["<b>Protocole de communication</b> entre un client et un serveur.", "Repose sur <b>TCP</b> (HTTP/1.1 et HTTP/2) ou sur <b>QUIC</b> (HTTP/3).", "<b>Le client demande, le serveur répond.</b> Jamais l'inverse.", "<b>Sans état :</b> chaque requête est indépendante des autres."]) +
+      TILES([["Simple", "Du texte lisible, tapable à la main avec curl."], ["Universel", "Navigateurs, mobiles, API, objets connectés."], ["Extensible", "Cache, auth, compression : tout passe par des headers."]]),
+      seq(["Client", "Serveur"], [[0, 1, "GET /users"], [1, 0, "200 OK + JSON"], [0, 1, "POST /users"], [1, 0, "201 Created"]])) },
+  { h: "Anatomie d'un échange", p: 10, html: () =>
+      P("Une requête comme une réponse suivent le même plan : <b>une première ligne</b>, puis des <b>headers</b>, une <b>ligne vide</b>, et enfin le <b>body</b>.") +
+      COLS(code("c10a", "Requête : verbe + URL + version"), code("c10b", "Réponse : version + code de retour")) },
+  { h: "Les codes de retour", p: 12, html: () =>
+      TABLE(["Famille", "Sens", "Exemples"], [["<b>1xx</b>", "Information", "<code>101 Switching Protocols</code> : c'est lui qui fait basculer vers WebSocket"], ["<b>2xx</b>", "Succès", "<code>200 OK</code> · <code>201 Created</code> · <code>204 No Content</code>"], ["<b>3xx</b>", "Redirection", "<code>301 Moved</code> · <code>304 Not Modified</code>"], ["<b>4xx</b>", "Erreur client", "<code>400 Bad Request</code> · <code>401 Unauthorized</code> · <code>404 Not Found</code>"], ["<b>5xx</b>", "Erreur serveur", "<code>500 Internal Error</code> · <code>503 Unavailable</code>"]]) },
+  { h: "Les versions", p: 11, html: () =>
+      TABLE(["Année", "Version", "Transport", "Nouveauté"], [["1996", "HTTP/1.0", "TCP", "Une connexion par requête"], ["1997", "<b>HTTP/1.1</b>", "TCP", "Keep-alive, header Host obligatoire"], ["2015", "HTTP/2", "TCP", "Binaire, multiplexage sur une connexion"], ["2022", "HTTP/3", "QUIC (UDP)", "Plus de blocage en tête de file"]]) +
+      P("Le cours travaille en HTTP/1.1. UDP n'apparaît qu'avec HTTP/3.") },
+  { h: "Ce qui coince pour le temps réel", p: 13, html: () =>
+      TILES([["Le serveur ne parle jamais en premier", "Sans requête du client, aucune donnée ne part du serveur."], ["Coûteux à répéter", "Chaque requête renvoie tous ses headers, parfois une nouvelle connexion."], ["Blocage en tête de file", "En HTTP/1.1 une réponse lente bloque les suivantes. HTTP/2 règle ça par le multiplexage."], ["Pas chiffré par défaut", "Il faut HTTPS (TLS)."]]) +
+      RETENIR(["Le premier point est LE problème que règlent les quatre approches du chapitre suivant."]) },
+  { h: "Le serveur Express du cours", p: 14, html: () =>
+      COLS(code("c14", "Installation"), code("c15", "src/server.ts") +
+      TILES([["cors()", "Autorise un client sur un autre port"], ["express.json()", "Lit les body JSON"], ["server", "Renvoyé par app.listen, réutilisé pour socket.io"]])) +
+      EXO(0, 16, ["Installer JsonDB : <code>npm i node-json-db</code>", "Créer <code>data/db.json</code> avec <code>{ \"users\": [] }</code>", "Coder les 5 routes de /users : GET, GET /:id, POST, PUT, DELETE", "Renvoyer les bons codes : 200, 201, 204, 400 si le body est incomplet, 404", "Tester chaque route avec curl ou l'onglet Réseau des DevTools"], "JsonDB", "stocke les données dans un simple fichier JSON, sans vraie base. On lit et on écrit par chemin : <code>/users</code>, <code>/users[0]</code>.") }
+  ]},
+{ id: "ch-avant", n: 2, t: "Du pseudo au vrai temps réel", tech: "mix", seance: "Séances 2 et 3", pages: [18, 32],
+  intro: "Le temps réel, c'est réagir à un événement au moment où il se produit, sans recharger la page. Il existe quatre façons de faire. Les deux premières (polling et long polling) sont interdites dans le projet, mais elles expliquent pourquoi SSE et WebSocket existent.",
+  secs: [
+  { h: "Les quatre approches", p: 20, html: () =>
+      SPECTRUM + TILES([["Notifications", "un message, une mention, une commande expédiée"], ["Mises à jour live", "scores, bourse, tableaux de bord"], ["Moins de ressources", "ne plus interroger le serveur pour rien"], ["Échanges synchrones", "chat, édition collaborative, jeux"]]) +
+      P("<span style=\"color:var(--muted);font-size:14px\">On en trouve partout : Firebase Realtime DB, Supabase, Convex · League of Legends, Rocket League · Datadog, Sentry · Discord, Teams, Instagram. (p.21)</span>") },
+  { h: "Polling : redemander à intervalle fixe", p: 22, html: () => COLS(
+      UL(["Pseudo temps réel construit sur HTTP.", "Le client envoie une requête toutes les N secondes.", "Envoi et réception sont décorrélés : <b>on demande même s'il n'y a rien.</b>"]) +
+      `<div style="display:flex;gap:14px;align-items:center;margin-top:12px"><div class="big">4/5</div><div style="color:var(--muted)">requêtes inutiles dans l'exercice du cours : polling chaque seconde, donnée nouvelle toutes les 5 s.</div></div>` +
+      UL(["Trop de requêtes quand rien ne change", "Une requête HTTP complète à chaque fois", "Plusieurs connexions vers le même serveur", "Le ralentissement réseau n'est pas pris en compte", "Latence : jusqu'à un intervalle entier"]),
+      seq(["Client", "Serveur"], [[0, 1, "GET /users"], [1, 0, "200 [] rien de neuf", "dash"], [0, 1, "GET /users (+1 s)"], [1, 0, "200 [] rien de neuf", "dash"], [0, 1, "GET /users (+1 s)"], [1, 0, "200 + nouvelles données", "hl"]])) +
+      COLS(code("c23s", "Serveur · p.23"), code("c23c", "Client · p.23")) +
+      ATTENTION("ce <code>setInterval(fetch…)</code> est exactement ce que le sujet interdit.") +
+      EXO(1, 24, ["Le serveur ajoute un utilisateur toutes les 5 s (id, name, username, email)", "Le client récupère la liste toutes les secondes et l'affiche", "Un utilisateur déjà affiché ne doit pas réapparaître", "Bonus : compter les requêtes qui ne ramènent rien"], "Point de départ", "le serveur de la séance 1, la route GET /users existe déjà.") },
+  { h: "Long polling : le serveur fait attendre", p: 28, html: () =>
+      DIAG(SVG_LP) +
+      OL(["Le serveur <b>garde la requête ouverte</b>.", "Il répond <b>dès qu'une donnée arrive</b>, ou <code>204</code> au bout de 30 s (timeout).", "Le client <b>relance dans un <code>finally</code></b> : plus d'intervalle fixe."]) +
+      COLS(code("c29", "Client · p.29") + TILES([["finally", "relance après 200, 204 ou erreur"], ["erreur réseau", "attendre 2 s avant de réessayer"], ["AbortController", "annule la requête en quittant la page"]]),
+           code("c30", "Serveur · p.30") + TILES([["timeout 30 s", "évite les requêtes ouvertes à vie (proxys)"], ["notify()", "répond à tous les clients en attente"], ["close", "nettoie si le client part"]])) +
+      TILES([["Toujours HTTP", "une requête complète, headers compris, par message"], ["Connexions retenues", "une connexion ouverte par client en attente"], ["Messages rapprochés", "un message peut arriver entre une réponse et la relance : il faut le mettre de côté"]]) +
+      RETENIR(["Garder des objets <code>Response</code> ouverts et les retirer sur <code>res.on(\"close\")</code> : c'est exactement ce que fera SSE.", "Les proxys coupent les requêtes trop longues : à garder en tête pour un déploiement."]) +
+      EXO(2, 31, ["Le serveur ajoute un utilisateur toutes les 5 s", "Le client reçoit chaque nouvel utilisateur dès son ajout", "Le serveur répond 204 après 30 s sans nouveauté", "Le client relance sa requête dans un finally, et attend 2 s après une erreur réseau", "Le client annule sa requête avec AbortController en quittant la page"], "À vérifier", "dans l'onglet Réseau, une seule requête en attente à la fois, et plus de réponse vide toutes les secondes.") }
+  ]},
+{ id: "ch-sse", n: 3, t: "Server-Sent Events", tech: "sse", seance: "Séance 4", pages: [35, 42],
+  intro: "Le serveur pousse des événements au client sur une seule connexion HTTP qui reste ouverte. C'est du sens unique (serveur → client), et le navigateur gère seul la reconnexion.",
+  secs: [
+  { h: "Le principe", p: 36, html: () => COLS(
+      UL(["Toujours HTTP, mais <b>la réponse ne se termine jamais</b>.", "Le serveur envoie <b>autant d'événements qu'il veut</b>.", "<b>Une seule connexion</b> par client, au lieu d'une par message.", "<b>Reconnexion automatique</b>, gérée par le navigateur."]),
+      seq(["Client", "Serveur"], [[0, 1, "GET /users/stream"], [1, 0, "200 · connexion gardée ouverte"], [1, 0, "event: user-added", "sse"], [1, 0, "event: user-added", "sse"], [1, 0, "event: user-deleted", "sse"]])) },
+  { h: "Le format d'un événement", p: 37, html: () => COLS(
+      code("c37", "Content-Type: text/event-stream"),
+      TABLE(["Champ", "Rôle"], [["<code>id:</code>", "Renvoyé dans <code>Last-Event-ID</code> à la reconnexion"], ["<code>event:</code>", "Nom de l'événement (<code>message</code> par défaut)"], ["<code>data:</code>", "Le contenu, en texte UTF-8"], ["<code>retry:</code>", "Délai de reconnexion en ms"], ["<i>ligne vide</i>", "Fin de l'événement"]])) +
+      RETENIR(["Sans la ligne vide finale (<code>\\n\\n</code>), le navigateur ne déclenche jamais l'événement.", "Nommer les événements (<code>event:</code>) permet de faire passer plusieurs types de messages sur un même flux."]) },
+  { h: "Côté serveur, étape par étape", p: 39, html: () => COLS(
+      OL(["Répondre <code>200</code> avec les 3 headers : <code>Content-Type: text/event-stream</code>, <code>Cache-Control: no-cache</code>, <code>Connection: keep-alive</code>.", "<code>res.flushHeaders()</code> : envoyer les headers tout de suite, sans attendre de body.", "Garder la <code>Response</code> dans un <code>Set</code> : c'est la liste des abonnés.", "Sur <code>res.on(\"close\")</code>, la retirer du <code>Set</code>.", "Pour diffuser, écrire <code>id / event / data</code> + ligne vide dans chaque <code>res</code>."]),
+      code("c39", "src/server.ts")) },
+  { h: "Côté client : EventSource", p: 38, html: () => COLS(
+      code("c38", "public/app.ts"),
+      TILES([["EventSource", "API native du navigateur, aucune lib"], ["addEventListener(nom)", "un écouteur par nom d'événement"], ["Reconnexion", "automatique ; le navigateur renvoie le dernier id reçu dans Last-Event-ID"], ["onerror", "appelé à chaque coupure"]])) },
+  { h: "Forces et limites", p: 41, html: () => COLS(
+      `<b style="color:var(--ok)">Forces</b>` + UL(["Une connexion, plusieurs événements", "Reconnexion automatique", "API native, aucune lib côté client", "Passe les proxys comme du HTTP classique"]),
+      `<b style="color:var(--warn)">Limites</b>` + UL(["<b>Sens unique</b> : serveur vers client", "<b>Texte UTF-8 uniquement</b>, pas de binaire", "<b>6 connexions max par domaine</b> en HTTP/1.1 (environ 100 en HTTP/2)", "Un serveur à configurer"])) +
+      RETENIR(["Si le client doit envoyer quelque chose, ce n'est pas par le flux SSE : il passe par une requête HTTP classique, ou par WebSocket.", "Plusieurs flux SSE par onglet multiplié par plusieurs onglets, et on atteint vite la limite des 6 connexions."]) },
+  { h: "Pour aller plus loin : Mercure", p: 42, html: () => COLS(
+      UL(["<b>Mercure</b> est un hub SSE open source.", "Le back publie par un simple <code>POST</code> HTTP.", "Les clients s'abonnent avec EventSource sur <code>/.well-known/mercure?topic=…</code>.", "Le hub gère les connexions, la reconnexion et l'authentification JWT."]),
+      DIAG(SVG_MERCURE)) +
+      EXO(3, 40, ["Le serveur ajoute un utilisateur toutes les 5 s", "Route /users/stream avec les 3 headers SSE", "Le client affiche la liste et ne la met à jour que sur un événement", "Une seule connexion au serveur par client", "Bonus : événements nommés user-added et user-deleted"], "À vérifier", "une seule requête reste ouverte dans l'onglet Réseau, avec ses événements dans l'onglet EventStream.") }
+  ]},
+{ id: "ch-ws", n: 4, t: "WebSocket et socket.io", tech: "ws", seance: "Séance 5", pages: [46, 53],
+  intro: "Une connexion qui démarre en HTTP puis bascule vers un autre protocole. Ensuite, client et serveur peuvent s'envoyer des messages quand ils veulent, dans les deux sens.",
+  secs: [
+  { h: "Le handshake", p: 47, html: () => COLS(
+      UL(["Protocole standard <b>RFC 6455</b>, sur TCP.", "<b>Bidirectionnel</b> : les deux côtés envoient quand ils veulent.", "<b>Une seule connexion</b> qui reste ouverte.", "Démarre en HTTP, puis bascule avec un <code>Upgrade</code> → <code>101</code>.", "URL en <code>ws://</code>, ou <code>wss://</code> (chiffré)."]),
+      seq(["Client", "Serveur"], [[0, 1, "GET /chat · Upgrade: websocket"], [1, 0, "101 Switching Protocols", "hl"], [0, 1, "trame « salut »", "ws"], [1, 0, "trame « bienvenue »", "ws"], [1, 0, "trame « nouveau message »", "ws"], [0, 1, "trame close", "ws"]])) },
+  { h: "Natif ou socket.io ?", p: 48, html: () =>
+      TABLE(["", "WebSocket natif", "socket.io"], [["Protocole", "RFC 6455", "Son propre protocole au-dessus de WebSocket"], ["Navigateur", "API <code>WebSocket</code> native", "Lib <code>socket.io-client</code>"], ["Serveur", "Lib <code>ws</code>", "Lib <code>socket.io</code>"], ["Reconnexion", "À coder soi-même", "<b>Automatique</b>"], ["Rooms, broadcast", "À coder soi-même", "<b>Intégrés</b>"], ["Accusés de réception", "Non", "<b>Oui (acks)</b>"]]) +
+      P("Le sujet autorise les deux. Le reste du cours utilise socket.io.") },
+  { h: "Brancher socket.io sur Express", p: 50, html: () =>
+      P("socket.io se greffe sur le serveur HTTP renvoyé par <code>app.listen</code> (chapitre 1) : même port, même processus.") +
+      COLS(code("c50s", "src/server.ts"), code("c50c", "public/index.html")) +
+      EXO(4, 51, ["Installer socket.io et le brancher sur le serveur de la séance 1", "Le serveur affiche un message dans la console à chaque connexion", "Le client affiche un message dans la console quand il est connecté", "Afficher aussi les déconnexions côté serveur"], "À vérifier", "dans l'onglet Réseau, filtre WS : la requête 101 Switching Protocols et les trames échangées.") },
+  { h: "Envoyer, recevoir, accuser réception", p: 52, html: () => COLS(
+      P("<code>emit(nom, données)</code> envoie, <code>on(nom, handler)</code> écoute. Si le dernier argument de <code>emit</code> est une fonction, l'autre côté la reçoit en <code>ack</code> et peut <b>répondre directement à cet envoi</b>.") +
+      seq(["Client", "Serveur"], [[0, 1, "emit(\"sum\", {a:2,b:3}, cb)", "ws"], [1, 1, "socket.on(\"sum\", (data, ack) => …)"], [1, 0, "ack({ a, b, total: 5 }) → cb", "hl"]]),
+      code("c52c", "Client") + code("c52s", "Serveur")) +
+      RETENIR(["L'ack, c'est la « réponse » à un message précis, comme le retour d'un fetch. Pas besoin d'écouter un second événement."]) +
+      EXO(5, 53, ["Deux champs pour saisir deux nombres, et un bouton", "Au clic, envoyer les deux nombres au serveur", "Le serveur renvoie la somme et les deux nombres reçus", "Afficher la réponse côté client", "Répondre avec un accusé de réception (callback de emit)"]) },
+  { h: "Limites de WebSocket", p: 49, html: () =>
+      TILES([["Un serveur à part entière", "Connexions longues, mémoire, coupures à gérer."], ["Plus complexe que SSE", "Pas de réponse directe comme avec fetch : on raisonne en événements."], ["Réseaux filtrants", "Certains proxys et pare-feu coupent les connexions longues : prévoir un repli."]]) }
+  ]},
+{ id: "ch-dest", n: 5, t: "Choisir qui reçoit : broadcast, privé, rooms", tech: "ws", seance: "Séances 6 et 7", pages: [55, 65],
+  intro: "Avec socket.io, presque tout se résume à une question : à qui envoyer ce message ? À un seul client, à tout le monde, à tout le monde sauf moi, ou à un groupe ?",
+  secs: [
+  { h: "Les quatre destinataires de base", p: 56, html: () => DOTS },
+  { h: "Un chat pour tout le monde", p: 57, html: () =>
+      P("Le client émet son message. Le serveur le rediffuse avec <code>io.emit</code> (tout le monde, l'émetteur compris), en ajoutant l'expéditeur.") +
+      COLS(code("c57s", "Serveur"), code("c57c", "Client")) +
+      EXO(6, 58, ["Une zone de chat avec un champ et un bouton Envoyer", "Un message envoyé apparaît chez tous les clients connectés", "Afficher l'identifiant du socket de l'expéditeur pour chaque message", "Bonus : liste des connectés, mise à jour à chaque connexion et déconnexion"], "Pour tester", "3 onglets côte à côte, dont un en navigation privée.") },
+  { h: "Un message à un seul client", p: 59, html: () => COLS(code("c59", "Serveur + client"),
+      TILES([["Chaque socket a sa room", "Son id sert d'adresse : io.to(id) suffit."], ["L'id change", "À chaque reconnexion. En vrai, on associe un pseudo ou un compte."], ["Piège classique (p.60)", "io.to(id) n'envoie pas à l'expéditeur : il affiche son message localement."]])) +
+      EXO(7, 60, ["Partir du chat de l'exercice 6", "Choisir un destinataire dans la liste des connectés", "Le message n'apparaît que chez lui et chez l'expéditeur", "Afficher l'identifiant du socket de l'expéditeur pour chaque message"]) },
+  { h: "Les rooms", p: 63, html: () => COLS(
+      UL(["Une <b>room</b> regroupe des sockets sous un nom.", "Un socket peut être dans <b>plusieurs rooms</b>.", "<code>io.to(\"js\").emit</code> n'atteint que les membres de « js ».", "<b>Côté serveur uniquement</b> : le client ne voit pas les rooms."]),
+      DIAG(SVG_ROOMS) + P("<code>io.to(\"js\").emit(…)</code> : A, B et C reçoivent, D ne reçoit rien. C est dans les deux rooms.")) },
+  { h: "Rejoindre, quitter, parler dans un salon", p: 64, html: () =>
+      code("c64", "Serveur") +
+      TABLE(["Méthode", "Qui reçoit"], [["<code>socket.to(room).emit</code>", "tous les membres <b>sauf soi</b> : « X a rejoint »"], ["<code>io.to(room).emit</code>", "tous les membres, <b>émetteur compris</b> : un message du salon"]]) +
+      EXO(8, 65, ["Afficher une liste de salons : js, php, devops", "Le client rejoint et quitte un salon d'un clic", "Un message n'est envoyé qu'au salon courant", "Afficher l'identifiant du socket de l'expéditeur pour chaque message", "Prévenir les membres quand quelqu'un rejoint le salon"]) }
+  ]},
+{ id: "ch-orga", n: 6, t: "Organiser et protéger : namespaces et middlewares", tech: "ws", seance: "Séance 7", pages: [66, 68],
+  intro: "Quand l'application grossit, on sépare les domaines (chat, admin…) et on contrôle qui a le droit de se connecter à quoi.",
+  secs: [
+  { h: "Les namespaces", p: 66, html: () => DIAG(SVG_NS) + COLS(
+      UL(["Un namespace est un <b>canal logique</b> : <code>/chat</code>, <code>/admin</code>…", "<b>Une seule connexion physique</b> pour tous.", "Chaque namespace a <b>ses propres événements, rooms et middlewares</b>."]),
+      code("c66", "Serveur + client")) },
+  { h: "Les middlewares", p: 67, html: () => COLS(
+      code("c67", "Serveur + client"),
+      seq(["Client", "Serveur /admin"], [[0, 1, "handshake + auth: { token }", "ws"], [1, 1, "admin.use(…) : token valide ?"], [1, 0, "connect_error « unauthorized »", "hl"]]) +
+      TILES([["Avant la connexion", "Le middleware s'exécute au handshake."], ["auth, pas l'URL", "Un token dans l'URL finit dans les logs."], ["connect_error", "Le client reçoit le message d'erreur."]])) +
+      EXO(9, 68, ["Créer un namespace /admin", "Ajouter un middleware qui vérifie socket.handshake.auth.token", "Refuser la connexion si le token est absent ou faux", "Afficher côté client l'erreur reçue par connect_error", "Un admin connecté peut envoyer une annonce à tout le namespace /"], "Note du cours", "exercice ajouté cette année, il prépare le middleware de pseudo du TP noté 2.") }
+  ]},
+{ id: "ch-tout", n: 7, t: "Tout assembler : le sondage en direct", tech: "ws", seance: "Séance 8", pages: [71, 76],
+  intro: "L'atelier final ne présente rien de nouveau : emit, io.emit et on, mais organisés selon un motif qui sert partout. Le serveur détient l'état, valide les actions et diffuse le résultat.",
+  secs: [
+  { h: "Le motif", p: 73, html: () => COLS(
+      OL(["Le client envoie <code>vote</code> avec son choix.", "Le <b>serveur</b> vérifie le choix, met à jour le compteur et renvoie <code>results</code> à tout le monde.", "Un <b>nouvel arrivant</b> reçoit tout de suite l'état actuel."]),
+      DIAG(SVG_VOTE)) +
+      TABLE(["Ligne de code", "Rôle"], [["<code>const votes = {…}</code>", "un compteur par choix, en mémoire : l'état est côté serveur"], ["<code>socket.emit(\"results\", votes)</code>", "l'état actuel pour le nouvel arrivant"], ["<code>if (!(choice in votes)) return</code>", "le serveur valide, il ne fait pas confiance au client"], ["<code>io.emit(\"results\", votes)</code>", "le nouveau score pour tout le monde"]]) },
+  { h: "Le code", p: 74, html: () => COLS(code("c74", "Serveur · p.74"), code("c75", "Client · p.75")) +
+      EXO(10, 76, ["Côté serveur : un compteur par choix, et les événements vote et results", "Côté client : un bouton par choix et la liste des résultats", "Un nouvel arrivant voit tout de suite les résultats actuels", "Le serveur ignore les votes pour un choix inconnu", "Bonus : un seul vote par personne, puis des barres proportionnelles"], "Pour tester", "3 onglets, voter : les résultats bougent partout en même temps.") },
+  { h: "Récapitulatif : quelle technique choisir ?", p: 72, html: () =>
+      TABLE(["", "Sens", "Connexion", "Exemple d'usage"], [["<b>Polling</b>", "Client → serveur", "1 requête par intervalle", "Météo, données qui changent peu"], ["<b>Long Polling</b>", "Client → serveur", "1 requête par message", "Repli quand SSE et WebSocket sont bloqués"], ["<span class=\"pill p-sse\">SSE</span>", "Serveur → client", "1 connexion longue", "Fil d'actualité, logs, suivi de commande"], ["<span class=\"pill p-ws\">WebSocket</span>", "Bidirectionnel", "1 connexion longue", "Chat, jeux, sondage en direct"]]) }
+  ]},
+{ id: "ch-module", n: "+", t: "Le module : calendrier et évaluation", tech: "http", seance: "Organisation", pages: [3, 6],
+  intro: "13 créneaux de 1h30. Chaque séance : 35 min de cours, 45 min de pratique sur le serveur Express de la séance 1, 10 min de quiz.",
+  secs: [
+  { h: "Calendrier", p: 3, html: () =>
+      TABLE(["Créneau", "Contenu"], [["1 · 2 · 3", "S1 HTTP · S2 Polling · S3 Long Polling"], ["4", "<b>QCM 1</b> (S1–S3) puis S4 SSE"], ["5", "<b>TP noté 1</b> · SSE"], ["6", "<b>Suivi de projet 1</b>"], ["7 · 8 · 9", "S5 WebSocket · S6 Broadcast · S7 Rooms"], ["10", "<b>QCM 2</b> (S4–S7) puis S8 Atelier"], ["11", "<b>TP noté 2</b> · socket.io"], ["12", "<b>QCM 3</b> (S1–S8) puis <b>Suivi de projet 2</b>"], ["13", "Marge"]]) },
+  { h: "Évaluation", p: 6, html: () =>
+      P("5 notes de même poids : 3 QCM (20 questions en 30 min, dont la moitié reprend les quiz, corrigé partagé après) et 2 TP notés (individuels, 1h30, rendus sur un dépôt Git).") +
+      P("Suivi de projet : démo de 5 min par groupe, revue rapide du code temps réel, blocages et prochaines étapes, puis autonomie. (p.45, p.80)") +
+      P("Quiz de fin de séance : 0,50 pt + 3 bonbons, 0,25 pt + 2 bonbons, 0,25 pt + 1 bonbon. (p.17)") }
+  ]}
+];
+
+/* ---------- rendu ---------- */
+function render() {
+  $("#chips").innerHTML = PROJET.map((p, i) =>
+    `${p.bonus && !PROJET[i - 1].bonus ? '<div class="sep">Bonus</div>' : ""}<button data-i="${i}"><i style="background:${COLOR[p.tech]}"></i>${p.f}</button>`).join("");
+  $("#chips").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) pickFeature(+b.dataset.i); });
+  pickFeature(0);
+
+  $("#course").innerHTML = CH.map((c) => `
+    <div class="chapter" id="${c.id}">
+      <div class="chhead"><div class="chnum" style="background:${COLOR[c.tech]}">${c.n}</div>
+        <div><h2>${c.t}</h2><div class="chmeta"><span class="pill p-http">${c.seance}</span><a class="pill p-http" href="ressource.pdf#page=${c.pages[0]}" target="_blank">PDF p.${c.pages[0]}–${c.pages[1]} ↗</a></div></div></div>
+      <p class="intro">${c.intro}</p>
+      ${c.secs.map((s, i) => `<section class="card sec" id="${c.id}-${i}"><h3><span>${s.h}</span>${pg(s.p)}</h3>${s.html()}</section>`).join("")}
+    </div>`).join("");
+
+  renderSuivi();
+  $("#toc").innerHTML = `<a href="#suivi" class="ch">Avancement</a><a href="#map" class="ch">Carte du projet</a>` + CH.map((c) => `<a class="ch" href="#${c.id}">${c.n}. ${c.t}</a>` + c.secs.map((s, i) => `<a class="sec" href="#${c.id}-${i}">${s.h}</a>`).join("")).join("");
+}
+
+/* ---------- avancement (données : avancement.js) ---------- */
+function renderSuivi() {
+  const A = window.AVANCEMENT;
+  if (!A) { $("#suiviNow").innerHTML = `<p style="color:var(--muted)">Fichier <code>avancement.js</code> introuvable à côté de cette page.</p>`; return; }
+  const all = A.etapes.flatMap((e) => e.items), ok = all.filter((i) => i.ok).length;
+  const state = (e) => e.items.every((i) => i.ok) ? "done" : e.items.some((i) => i.ok) ? "doing" : "todo";
+  const cur = A.etapes.find((e) => state(e) !== "done");
+  $("#suiviBar").style.width = (ok / all.length * 100) + "%";
+  $("#suiviMeta").textContent = `${ok} / ${all.length} points · ${A.etapes.filter((e) => state(e) === "done").length} / ${A.etapes.length} étapes · mis à jour le ${A.maj}`;
+  const chapLinks = (e) => (e.chap || []).map((id) => { const c = CH.find((x) => x.id === id); return c ? `<a href="#${id}">${c.n} · ${c.t}</a>` : ""; }).join(" · ");
+  if (cur) {
+    const next = cur.items.find((i) => !i.ok);
+    $("#suiviNow").innerHTML = `<div class="now"><b class="t">Étape en cours</b><div style="font-weight:700">${esc(cur.titre)}</div>
+      <div style="font-size:14.5px">Prochain point : ${esc(next.t)}</div>${cur.chap ? `<div style="font-size:13px;margin-top:4px">Cours : ${chapLinks(cur)}</div>` : ""}</div>`;
+  } else $("#suiviNow").innerHTML = `<div class="now"><b class="t">Terminé</b><div>Toutes les étapes sont faites.</div></div>`;
+  $("#suiviList").innerHTML = A.etapes.map((e, n) => {
+    const s = state(e), d = e.items.filter((i) => i.ok).length;
+    return `<details class="step ${s}" ${e === cur ? "open" : ""}><summary><span class="st">${s === "done" ? "✓" : n + 1}</span><span class="tt">${esc(e.titre)}</span><span class="cnt">${d}/${e.items.length}</span></summary>
+      <ul>${e.items.map((i) => `<li class="${i.ok ? "ok" : ""}">${esc(i.t)}</li>`).join("")}</ul>
+      ${e.chap ? `<div style="padding:0 0 10px 34px;font-size:13px">Cours : ${chapLinks(e)}</div>` : ""}</details>`;
+  }).join("");
+}
+
+/* ---------- interactions ---------- */
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-copy]");
+  if (!b) return;
+  try { await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).value); b.textContent = "copié ✓"; }
+  catch { b.textContent = "à sélectionner"; }
+  setTimeout(() => (b.textContent = "copier"), 1400);
+});
+
+function spy() {
+  const links = $$("#toc a");
+  const obs = new IntersectionObserver((ents) => ents.forEach((en) => {
+    if (!en.isIntersecting) return;
+    links.forEach((a) => a.classList.toggle("cur", a.getAttribute("href") === "#" + en.target.id));
+  }), { rootMargin: "-80px 0px -75% 0px" });
+  $$(".chapter, section.sec, #map, #suivi").forEach((el) => obs.observe(el));
+}
+
+const norm = (s) => s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "");
+function filter() {
+  const q = norm($("#search").value.trim());
+  let any = false;
+  $$(".chapter").forEach((ch) => {
+    let vis = 0;
+    $$("section.sec", ch).forEach((s) => {
+      const hit = !q || norm(s.textContent).includes(q) || norm($("h2", ch).textContent).includes(q);
+      s.classList.toggle("hidden", !hit);
+      if (hit) { vis++; if (q) $$("details", s).forEach((d) => { if (norm(d.textContent).includes(q)) d.open = true; }); }
+    });
+    ch.classList.toggle("hidden", !vis);
+    if (vis) any = true;
+  });
+  $("#map").classList.toggle("hidden", !!q);
+  $("#nores").style.display = any ? "none" : "block";
+}
+$("#search").addEventListener("input", filter);
+document.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") { e.preventDefault(); $("#search").focus(); $("#search").select(); }
+  if (e.key === "Escape" && document.activeElement === $("#search")) { $("#search").value = ""; filter(); }
+});
+
+const root = document.documentElement;
+try { const t = localStorage.getItem("wtr-theme"); if (t) root.dataset.theme = t; } catch {}
+$("#theme").onclick = () => {
+  const dark = root.dataset.theme ? root.dataset.theme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches;
+  root.dataset.theme = dark ? "light" : "dark";
+  try { localStorage.setItem("wtr-theme", root.dataset.theme); } catch {}
+};
+
+render();
+spy();
+</script>
+</body>
+</html>
