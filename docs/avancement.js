@@ -16,10 +16,22 @@ window.AVANCEMENT = {
       "id": "cadrage",
       "titre": "Cadrage du thème (décisions à prendre)",
       "items": [
-        { "t": "Un salon = une seule question, ou une série de questions jusqu'au dernier survivant ?", "ok": false },
-        { "t": "Ce que voit le salon quand quelqu'un pronostique (« X a voté » ou répartition en direct)", "ok": false },
-        { "t": "Format d'une question : intitulé, options, durée du vote", "ok": false },
-        { "t": "Sort des absents et des retardataires (exclus, exclusion enregistrée en base)", "ok": false }
+        { "t": "Un salon = une partie « battle royale » : série de questions jusqu'au dernier survivant", "ok": true },
+        { "t": "États d'une partie : inscriptions ouvertes → question en cours → vote fermé → résultat → … → vainqueur / aucun survivant", "ok": true },
+        { "t": "La partie démarre (salon fermé) quand le vote de la 1re question se ferme", "ok": true },
+        { "t": "Tous les survivants se trompent : tous éliminés, partie terminée sans vainqueur", "ok": true },
+        { "t": "Fin de partie : le dernier survivant est annoncé (actu) et notifié (SSE)", "ok": true },
+        { "t": "Affichage d'un prono : « X a voté » pour tous les types (la répartition passe en bonus)", "ok": true },
+        { "t": "Type de réponse choisi par l'admin à la création : nombre (ex. buts de Mbappé), vrai / faux…", "ok": true },
+        { "t": "Le type est choisi question par question : une même partie peut mélanger les types", "ok": true },
+        { "t": "Types retenus : nombre, vrai/faux, options, texte", "ok": true },
+        { "t": "Type texte : comparaison sans tenir compte de la casse, des accents et des espaces", "ok": true },
+        { "t": "La bonne réponse vient de la valeur portée par l'actu « résultat » publiée par l'admin", "ok": true },
+        { "t": "Question « nombre » : seule la valeur exacte gagne", "ok": true },
+        { "t": "Durée du vote : champ par question, 30 s par défaut", "ok": true },
+        { "t": "Absents (présents dans le salon, sans prono) : exclus comme les perdants", "ok": true },
+        { "t": "Éliminés : même logique d'exclusion que la modération (le mode fantôme est reporté en bonus)", "ok": true },
+        { "t": "Partie commencée = salon fermé : nouvelle arrivée refusée avec un motif", "ok": true }
       ]
     },
     {
@@ -28,7 +40,7 @@ window.AVANCEMENT = {
       "chap": ["ch-http", "ch-ws"],
       "items": [
         { "t": "back/ : dépendances installées (express, cors, socket.io, typescript, tsx, prisma)", "ok": true },
-        { "t": "back/package.json : scripts dev / build / start", "ok": false },
+        { "t": "back/package.json : scripts dev / build / start", "ok": true },
         { "t": "back/tsconfig.json : rootDir src, outDir dist, types node", "ok": false },
         { "t": "back/ : prisma init fait (prisma/schema.prisma)", "ok": true },
         { "t": "back/ : prisma.config.ts au bon nom + dotenv installé", "ok": false },
@@ -65,7 +77,8 @@ window.AVANCEMENT = {
       "titre": "Salon en direct · WebSocket · 2 pts",
       "chap": ["ch-ws", "ch-dest"],
       "items": [
-        { "t": "Rejoindre / quitter un salon (refusé si exclu)", "ok": false },
+        { "t": "Rejoindre / quitter un salon (refusé si exclu, ou si partie en cours et non inscrit)", "ok": false },
+        { "t": "Joueur reconnu par son compte, pas son socket.id : un inscrit qui recharge la page revient", "ok": false },
         { "t": "Chat en temps réel dans le salon", "ok": false },
         { "t": "Liste des connectés du salon", "ok": false }
       ]
@@ -88,7 +101,8 @@ window.AVANCEMENT = {
         { "t": "Le user envoie son prono (emit + ack)", "ok": false },
         { "t": "Le serveur valide : vote ouvert, option valide, pas déjà voté, pas exclu", "ok": false },
         { "t": "Confirmation ou refus motivé renvoyé aussitôt (ack)", "ok": false },
-        { "t": "Le salon voit le résultat de l'action (selon la décision de cadrage)", "ok": false }
+        { "t": "Le salon voit « X a voté » (sans son choix)", "ok": false },
+        { "t": "Le serveur n'envoie que ce qui doit être vu (rien de caché à filtrer côté front)", "ok": false }
       ]
     },
     {
@@ -117,7 +131,9 @@ window.AVANCEMENT = {
       "items": [
         { "t": "Calcul des gagnants / perdants / absents à partir des pronos enregistrés", "ok": false },
         { "t": "Gagnants : notification « bravo » (SSE)", "ok": false },
-        { "t": "Perdants et absents : exclusion automatique (même fonction que la modération)", "ok": false }
+        { "t": "Perdants et absents : exclusion automatique (même fonction que la modération)", "ok": false },
+        { "t": "Un seul survivant : actu « X remporte le salon » + notification au gagnant", "ok": false },
+        { "t": "Zéro survivant : partie terminée sans vainqueur, annoncée en actu", "ok": false }
       ]
     },
     {
@@ -175,6 +191,8 @@ window.AVANCEMENT = {
         { "t": "« En train d'écrire » · 0,5", "ok": false },
         { "t": "Envoi d'images · 0,5", "ok": false },
         { "t": "Reprise après coupure · 0,5", "ok": false },
+        { "t": "Répartition en direct (idée perso, hors barème) : si ≥ 15 survivants, pour vrai/faux et options seulement, mode fixé à l'ouverture de la question", "ok": false },
+        { "t": "Mode fantôme (idée perso, hors barème) : les éliminés restent dans le salon, voient le chat des joueurs et parlent entre eux ; les joueurs ne voient pas les fantômes (room séparée)", "ok": false },
         { "t": "Site déployé · 1", "ok": false }
       ]
     },
