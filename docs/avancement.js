@@ -49,11 +49,22 @@ window.AVANCEMENT = {
         { "t": "back/src/server.ts : serveur Express de base + route GET /api/health", "ok": true },
         { "t": "Vérif : /api/health répond via le proxy (localhost:5173/api/health)", "ok": false },
         { "t": ".gitignore : node_modules, dist, generated, .env", "ok": false },
-        { "t": "back/src/server.ts : brancher socket.io sur le serveur HTTP", "ok": false },
+        { "t": "back/src/server.ts : brancher socket.io sur le serveur HTTP", "ok": true },
         { "t": "front/ : projet Vite react-ts créé", "ok": true },
         { "t": "front/ : socket.io-client + react-router-dom installés", "ok": true },
         { "t": "Proxy dans front/vite.config.ts : /api, /sse, /socket.io (ws: true)", "ok": true },
         { "t": "Vérif : requête 101 visible dans l'onglet Réseau (filtre WS)", "ok": false }
+      ]
+    },
+    {
+      "id": "ressources",
+      "titre": "Import des ressources de cours (point de départ, pas la version finale)",
+      "chap": ["ch-ws", "ch-dest", "ch-orga"],
+      "items": [
+        { "t": "Chat global + liste des connectés (back/src/socket/chat-global.ts, front/src/pages/ChatGlobal.tsx)", "ok": true },
+        { "t": "Messages privés vers un socket (back/src/socket/messages-prives.ts, front/src/pages/MessagesPrives.tsx)", "ok": true },
+        { "t": "Salons : join / leave / message, liste blanche des salons (back/src/socket/salons.ts, front/src/pages/Salons.tsx)", "ok": true },
+        { "t": "Namespace /admin protégé par token + annonces vers les salons (back/src/socket/admin-annonces.ts, front/src/pages/AdminAnnonces.tsx)", "ok": true }
       ]
     },
     {
