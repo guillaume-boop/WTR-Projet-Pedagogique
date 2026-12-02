@@ -23,6 +23,6 @@ dist-ssr
 *.sln
 *.sw?
 
-/generated/prisma
+/src/generated/prisma
 
 .env
