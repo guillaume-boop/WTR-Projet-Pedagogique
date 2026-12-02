@@ -1,5 +1,5 @@
 window.AVANCEMENT = {
-  "maj": "2026-12-01",
+  "maj": "2026-12-02",
   "etapes": [
     {
       "id": "stack",
@@ -60,11 +60,12 @@ window.AVANCEMENT = {
       "id": "docker",
       "titre": "Docker",
       "items": [
-        { "t": "Dockerfile du back (build TypeScript dans l'image)", "ok": false },
-        { "t": "Dockerfile du front", "ok": false },
-        { "t": "docker-compose.yml : back + front + base de données", "ok": false },
-        { "t": ".env et .env.example (chaque variable expliquée)", "ok": false },
-        { "t": "docker compose up --build -d fonctionne sur un clone propre", "ok": false }
+        { "t": "Dockerfile du back (build TypeScript dans l'image, prisma migrate deploy au démarrage)", "ok": true },
+        { "t": "Dockerfile du front (build Vite, servi par nginx)", "ok": true },
+        { "t": "front/nginx.conf : relais de /api, /sse (sans tampon) et /socket.io (Upgrade) vers le back", "ok": true },
+        { "t": "docker-compose.yml : back + front + base de données (volume, healthcheck)", "ok": true },
+        { "t": ".env et .env.example (chaque variable expliquée) : racine pour Docker, back/ pour le lancement hors Docker", "ok": true },
+        { "t": "docker compose up --build -d fonctionne sur un clone propre (site sur http://localhost:8080)", "ok": true }
       ]
     },
     {
