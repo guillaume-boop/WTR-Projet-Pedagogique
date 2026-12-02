@@ -1,0 +1,34 @@
+services:
+  db:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-wtr}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-wtr}
+      POSTGRES_DB: ${POSTGRES_DB:-wtr}
+    ports:
+      - "${DB_PORT:-5432}:5432"
+    volumes:
+      - db-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 3s
+      timeout: 3s
+      retries: 10
+
+  back:
+    build: ./back
+    environment:
+      DATABASE_URL: postgresql://${POSTGRES_USER:-wtr}:${POSTGRES_PASSWORD:-wtr}@db:5432/${POSTGRES_DB:-wtr}
+    depends_on:
+      db:
+        condition: service_healthy
+
+  front:
+    build: ./front
+    ports:
+      - "${FRONT_PORT:-8080}:80"
+    depends_on:
+      - back
+
+volumes:
+  db-data:
