@@ -1,0 +1,63 @@
+import { db } from "../db.js";
+import { fail } from "../errors.js";
+import { QuestionType, type Question, type Room } from "../generated/prisma/client.js";
+import type { AckResponse, QuestionForRoom } from "../types.js";
+import { isListOfNonEmptyStrings, isNonEmptyString } from "../utils/validation.js";
+import { findRoomByName } from "./room.service.js";
+
+// Réponse valide selon le type de question.
+export const isValidValue: Record<QuestionType, (value: string, options: string[]) => boolean> = {
+    NUMBER: (value) => /^-?\d+(\.\d+)?$/.test(value),
+    BOOLEAN: (value, options) => options.includes(value),
+    OPTIONS: (value, options) => options.includes(value),
+    TEXT: (value) => value !== "",
+};
+
+// Options imposées par le type (OPTIONS : celles de l'admin, NUMBER / TEXT : aucune).
+const FIXED_OPTIONS: Partial<Record<QuestionType, string[]>> = { BOOLEAN: ["vrai", "faux"] };
+
+const isQuestionType = (type: unknown): type is QuestionType => Object.values(QuestionType).includes(type as QuestionType);
+
+// Un salon a au plus une question ouverte.
+export const findOpenQuestion = (roomId: number) => db.question.findFirst({ where: { roomId, closed: false } });
+
+export const findOpenQuestions = () => db.question.findMany({ where: { closed: false }, include: { room: true } });
+
+// Vue du salon : la question et qui a voté, jamais la valeur des pronos.
+export const toQuestionForRoom = async ({ id, label, type, options, closesAt }: Question): Promise<QuestionForRoom> => {
+    const predictions = await db.prediction.findMany({ where: { questionId: id }, select: { user: { select: { username: true } } }, orderBy: { createdAt: "asc" } });
+    return { id, label, type, options, closesAt, votedUsernames: predictions.map((prediction) => prediction.user.username) };
+};
+
+// Valide la demande de l'admin puis crée la question, ou renvoie la raison du refus.
+export const createQuestion = async (request: unknown): Promise<AckResponse<{ question: Question; room: Room }>> => {
+    const { room: roomName, label, type, options, durationSeconds = 30 } = (request ?? {}) as Record<string, unknown>;
+    const room = await findRoomByName(roomName);
+    if (!room) return fail("ROOM_UNKNOWN");
+    if (room.status === "FINISHED") return fail("GAME_FINISHED");
+    if (!isNonEmptyString(label)) return fail("LABEL_MISSING");
+    if (!isQuestionType(type)) return fail("TYPE_UNKNOWN");
+    if (type === "OPTIONS" && (!isListOfNonEmptyStrings(options) || options.length < 2 || options.length > 4)) return fail("OPTIONS_INVALID");
+    if (!Number.isInteger(durationSeconds) || Number(durationSeconds) < 5 || Number(durationSeconds) > 600) return fail("DURATION_INVALID");
+    if (await findOpenQuestion(room.id)) return fail("QUESTION_ALREADY_OPEN");
+
+    const question = await db.question.create({
+        data: {
+            roomId: room.id,
+            label: label.trim(),
+            type,
+            options: type === "OPTIONS" ? (options as string[]).map((option) => option.trim()) : (FIXED_OPTIONS[type] ?? []),
+            closesAt: new Date(Date.now() + Number(durationSeconds) * 1000),
+        },
+    });
+    return { ok: true, question, room };
+};
+
+// Le chrono est tenu par le serveur : fermeture à closesAt, même si personne ne fait rien.
+// La 1re question fermée démarre la partie : le salon se ferme aux nouveaux joueurs.
+export const scheduleClose = (question: Question, onClosed: () => void) =>
+    setTimeout(async () => {
+        await db.question.update({ where: { id: question.id }, data: { closed: true } });
+        await db.room.updateMany({ where: { id: question.roomId, status: "OPEN" }, data: { status: "IN_GAME" } });
+        onClosed();
+    }, Math.max(0, question.closesAt.getTime() - Date.now()));

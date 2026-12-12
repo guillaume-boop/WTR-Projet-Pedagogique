@@ -103,9 +103,9 @@ window.AVANCEMENT = {
       "titre": "Question et chrono côté serveur",
       "chap": ["ch-ws", "ch-tout"],
       "items": [
-        { "t": "L'admin pose une question dans un salon (intitulé, options, durée)", "ok": false },
-        { "t": "Le chrono est tenu par le serveur ; le client affiche seulement le compte à rebours", "ok": false },
-        { "t": "Fermeture automatique du vote à la fin du chrono, annoncée au salon", "ok": false }
+        { "t": "L'admin pose une question dans un salon (intitulé, options, durée)", "ok": true },
+        { "t": "Le chrono est tenu par le serveur ; le client affiche seulement le compte à rebours", "ok": true },
+        { "t": "Fermeture automatique du vote à la fin du chrono, annoncée au salon", "ok": true }
       ]
     },
     {
