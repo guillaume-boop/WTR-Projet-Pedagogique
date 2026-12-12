@@ -125,8 +125,8 @@ window.AVANCEMENT = {
       "titre": "Socle SSE",
       "chap": ["ch-sse"],
       "items": [
-        { "t": "Route SSE (3 headers, flushHeaders, close)", "ok": false },
-        { "t": "EventSource côté React, ouvert à la racine de l'appli (close au démontage)", "ok": false }
+        { "t": "Route SSE (3 headers, flushHeaders, close)", "ok": true },
+        { "t": "EventSource côté React, ouvert à la racine de l'appli (close au démontage)", "ok": true }
       ]
     },
     {
@@ -186,10 +186,10 @@ window.AVANCEMENT = {
       "titre": "Messages privés · WebSocket · bonus 0,5",
       "chap": ["ch-dest"],
       "items": [
-        { "t": "Choisir un destinataire parmi les membres du salon", "ok": false },
-        { "t": "Seul le destinataire reçoit le message, sur tous ses onglets (une room par utilisateur, pas le socket.id)", "ok": false },
-        { "t": "L'expéditeur voit son propre message (io.to n'envoie pas à l'émetteur)", "ok": false },
-        { "t": "Refus si le destinataire n'est pas dans le salon ou si l'expéditeur est exclu", "ok": false }
+        { "t": "Choisir un destinataire parmi les membres du salon", "ok": true },
+        { "t": "Seul le destinataire reçoit le message, sur tous ses onglets (une room par utilisateur, pas le socket.id)", "ok": true },
+        { "t": "L'expéditeur voit son propre message (io.to n'envoie pas à l'émetteur)", "ok": true },
+        { "t": "Refus si le destinataire n'est pas dans le salon ou si l'expéditeur est exclu", "ok": true }
       ]
     },
     {

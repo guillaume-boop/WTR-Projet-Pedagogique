@@ -1,17 +1,19 @@
 import express from "express";
 import { Server } from "socket.io";
-import { registerChatGlobal } from "./socket/chat-global.js";
-import { registerMessagesPrives } from "./socket/messages-prives.js";
-import { registerSalons } from "./socket/salons.js";
-import { registerAdminAnnonces } from "./socket/admin-annonces.js";
+import { authRouter } from "./auth/auth.routes.js";
+import { PORT } from "./config.js";
+import { registerAdminSocket, rescheduleOpenQuestions } from "./socket/admin.socket.js";
+import { registerParticipantSocket } from "./socket/participant.socket.js";
+import { sseRouter } from "./sse/sse.routes.js";
+import type { AppServer } from "./types.js";
 
 const app = express();
 app.use(express.json());
 
 // route de test : vérifie que le proxy /api fonctionne
 app.get("/api/health", (_req, res) => { res.json({ ok: true });});
-
-const PORT = Number(process.env.PORT) || 3000;
+app.use(authRouter);
+app.use(sseRouter);
 
 // app.listen renvoie le serveur HTTP : socket.io se greffe dessus
 const server = app.listen(PORT, () => { console.log(`Back sur http://localhost:${PORT}`); });
@@ -19,10 +21,9 @@ const server = app.listen(PORT, () => { console.log(`Back sur http://localhost:$
 // --- Socket.IO ---
 // Même serveur HTTP qu'Express, donc même port 3000.
 // Pas de CORS : le front passe par le proxy Vite (/socket.io), même origine.
-const io = new Server(server);
+const io: AppServer = new Server(server);
 
-// Un namespace par fonctionnalité pour qu'elles ne se mélangent pas.
-registerChatGlobal(io);
-registerMessagesPrives(io);
-registerSalons(io);
-registerAdminAnnonces(io);
+// "/" = joueurs, "/admin" = admin.
+registerParticipantSocket(io);
+registerAdminSocket(io);
+await rescheduleOpenQuestions(io);
