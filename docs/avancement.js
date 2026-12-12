@@ -92,10 +92,10 @@ window.AVANCEMENT = {
       "titre": "Salon en direct · WebSocket · 2 pts",
       "chap": ["ch-ws", "ch-dest"],
       "items": [
-        { "t": "Rejoindre / quitter un salon (refusé si exclu, ou si partie en cours et non inscrit)", "ok": false },
-        { "t": "Joueur reconnu par son compte, pas son socket.id : un inscrit qui recharge la page revient", "ok": false },
-        { "t": "Chat en temps réel dans le salon", "ok": false },
-        { "t": "Liste des connectés du salon", "ok": false }
+        { "t": "Rejoindre / quitter un salon (refusé si exclu, ou si partie en cours et non inscrit)", "ok": true },
+        { "t": "Joueur reconnu par son compte, pas son socket.id : un inscrit qui recharge la page revient", "ok": true },
+        { "t": "Chat en temps réel dans le salon", "ok": true },
+        { "t": "Liste des connectés du salon", "ok": true }
       ]
     },
     {
