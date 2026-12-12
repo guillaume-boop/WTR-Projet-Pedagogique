@@ -113,11 +113,11 @@ window.AVANCEMENT = {
       "titre": "Pronostic = interaction en direct · WebSocket · 2 pts",
       "chap": ["ch-ws", "ch-tout"],
       "items": [
-        { "t": "Le user envoie son prono (emit + ack)", "ok": false },
-        { "t": "Le serveur valide : vote ouvert, option valide, pas déjà voté, pas exclu", "ok": false },
-        { "t": "Confirmation ou refus motivé renvoyé aussitôt (ack)", "ok": false },
-        { "t": "Le salon voit « X a voté » (sans son choix)", "ok": false },
-        { "t": "Le serveur n'envoie que ce qui doit être vu (rien de caché à filtrer côté front)", "ok": false }
+        { "t": "Le user envoie son prono (emit + ack)", "ok": true },
+        { "t": "Le serveur valide : vote ouvert, option valide, pas déjà voté, pas exclu", "ok": true },
+        { "t": "Confirmation ou refus motivé renvoyé aussitôt (ack)", "ok": true },
+        { "t": "Le salon voit « X a voté » (sans son choix)", "ok": true },
+        { "t": "Le serveur n'envoie que ce qui doit être vu (rien de caché à filtrer côté front)", "ok": true }
       ]
     },
     {
