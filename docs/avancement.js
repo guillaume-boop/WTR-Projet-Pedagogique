@@ -81,10 +81,10 @@ window.AVANCEMENT = {
       "id": "socle",
       "titre": "Socle : données, comptes, fixtures",
       "items": [
-        { "t": "Schéma : users, salons, questions, pronos, messages, actus, exclusions", "ok": false },
-        { "t": "Connexion et rôles user / admin", "ok": false },
-        { "t": "Authentification des connexions WebSocket et SSE", "ok": false },
-        { "t": "Fixtures : 1 admin + plusieurs users, salons et questions de test", "ok": false }
+        { "t": "Schéma : users, salons, questions, pronos, messages, actus, exclusions", "ok": true },
+        { "t": "Connexion et rôles user / admin", "ok": true },
+        { "t": "Authentification des connexions WebSocket et SSE", "ok": true },
+        { "t": "Fixtures : 1 admin + plusieurs users, salons et questions de test", "ok": true }
       ]
     },
     {
