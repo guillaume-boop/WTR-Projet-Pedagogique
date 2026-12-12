@@ -1,29 +1,38 @@
 import { BrowserRouter, NavLink, Navigate, Route, Routes } from "react-router-dom";
-import ChatGlobal from "./pages/ChatGlobal";
-import MessagesPrives from "./pages/MessagesPrives";
-import Salons from "./pages/Salons";
-import AdminAnnonces from "./pages/AdminAnnonces";
+import { useAuth } from "./auth/auth-context";
+import AuthProvider from "./auth/AuthProvider";
+import SseProvider from "./realtime/SseProvider";
+import AdminPage from "./pages/AdminPage";
+import LoginPage from "./pages/LoginPage";
+import RoomsPage from "./pages/RoomsPage";
 
-// Une route par page.
-const PAGES = [
-  { path: "/chat-global", label: "Chat global", element: <ChatGlobal /> },
-  { path: "/messages-prives", label: "Messages privés", element: <MessagesPrives /> },
-  { path: "/salons", label: "Salons", element: <Salons /> },
-  { path: "/admin-annonces", label: "Admin", element: <AdminAnnonces /> },
-];
+// Pages visibles selon le rôle du compte connecté.
+function AppRoutes() {
+  const { user, logout } = useAuth();
+  if (!user) return <LoginPage />;
+  const page = user.role === "ADMIN" ? { path: "/admin", label: "Admin", element: <AdminPage /> } : { path: "/rooms", label: "Salons", element: <RoomsPage /> };
+
+  return (
+    <>
+      <nav>
+        <NavLink to={page.path}>{page.label}</NavLink> {user.username} <button onClick={logout}>Déconnexion</button>
+      </nav>
+      <Routes>
+        <Route path={page.path} element={page.element} />
+        <Route path="*" element={<Navigate to={page.path} replace />} />
+      </Routes>
+    </>
+  );
+}
 
 export default function App() {
   return (
     <BrowserRouter>
-      <nav>
-        {PAGES.map((page) => (
-          <NavLink key={page.path} to={page.path} style={{ marginRight: "1rem" }}>{page.label}</NavLink>
-        ))}
-      </nav>
-      <Routes>
-        {PAGES.map((page) => <Route key={page.path} path={page.path} element={page.element} />)}
-        <Route path="*" element={<Navigate to={PAGES[0].path} replace />} />
-      </Routes>
+      <AuthProvider>
+        <SseProvider>
+          <AppRoutes />
+        </SseProvider>
+      </AuthProvider>
     </BrowserRouter>
   );
 }
