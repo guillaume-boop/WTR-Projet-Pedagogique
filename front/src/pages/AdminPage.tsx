@@ -1,0 +1,57 @@
+import { useEffect, useState, type FormEvent } from "react";
+import { ackText, NAMESPACES } from "../realtime/socket";
+import { useSocket } from "../realtime/useSocket";
+import type { AckResponse, QuestionForRoom, QuestionType, RoomInfo } from "../types";
+import RoomSelect from "../components/RoomSelect";
+
+// Espace admin : namespace /admin, réservé au rôle ADMIN (vérifié par le back).
+// Poser une question dans un salon ; le back tient le chrono et ferme le vote.
+// Back : back/src/socket/admin.socket.ts
+const QUESTION_TYPES: Record<QuestionType, string> = { NUMBER: "nombre", BOOLEAN: "vrai / faux", OPTIONS: "options", TEXT: "texte" };
+const OPTION_SLOTS = 4;
+
+export default function AdminPage() {
+  const { socketRef, status, connect } = useSocket();
+  const [rooms, setRooms] = useState<RoomInfo[]>([]);
+  const [room, setRoom] = useState("");
+  const [label, setLabel] = useState("");
+  const [type, setType] = useState<QuestionType>("NUMBER");
+  const [options, setOptions] = useState<string[]>(Array(OPTION_SLOTS).fill(""));
+  const [durationSeconds, setDurationSeconds] = useState(30);
+  const [message, setMessage] = useState("");
+
+  useEffect(() => {
+    const socket = connect(NAMESPACES.admin);
+    socket.on("rooms", setRooms);
+  }, [connect]);
+
+  const handleCreate = (e: FormEvent) => {
+    e.preventDefault();
+    // Seules les options remplies partent ; le serveur vérifie qu'il y en a 2 à 4 (type options).
+    const request = { room, label, type, durationSeconds, options: options.filter((option) => option.trim() !== "") };
+    socketRef.current?.emit("question:create", request, (response: AckResponse<{ question: QuestionForRoom }>) =>
+      setMessage(ackText(response, ({ question }) => `question posée dans ${room} : ${question.label}`)));
+  };
+
+  return (
+    <section>
+      <h2>Admin <small>{status}</small></h2>
+
+      <h3>Poser une question</h3>
+      <form onSubmit={handleCreate}>
+        <RoomSelect rooms={rooms} value={room} onChange={setRoom} />{" "}
+        <input placeholder="intitulé" autoComplete="off" required value={label} onChange={(e) => setLabel(e.target.value)} />
+        <select value={type} onChange={(e) => setType(e.target.value as QuestionType)}>
+          {Object.entries(QUESTION_TYPES).map(([value, text]) => <option key={value} value={value}>{text}</option>)}
+        </select>
+        <input type="number" min={5} max={600} value={durationSeconds} onChange={(e) => setDurationSeconds(Number(e.target.value))} /> s
+        {type === "OPTIONS" && options.map((option, i) => (
+          <input key={i} placeholder={`option ${i + 1}`} autoComplete="off" value={option}
+            onChange={(e) => setOptions((prev) => prev.map((o, j) => (j === i ? e.target.value : o)))} />
+        ))}
+        <button type="submit">Poser</button>
+      </form>
+      <p>{message}</p>
+    </section>
+  );
+}
