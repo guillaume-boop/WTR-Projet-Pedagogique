@@ -19,6 +19,7 @@ services:
     build: ./back
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-wtr}:${POSTGRES_PASSWORD:-wtr}@db:5432/${POSTGRES_DB:-wtr}
+      JWT_SECRET: ${JWT_SECRET:-change-me}
     depends_on:
       db:
         condition: service_healthy

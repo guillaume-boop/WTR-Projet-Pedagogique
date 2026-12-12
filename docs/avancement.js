@@ -1,5 +1,5 @@
 window.AVANCEMENT = {
-  "maj": "2026-12-02",
+  "maj": "2026-12-12",
   "etapes": [
     {
       "id": "stack",
@@ -47,8 +47,8 @@ window.AVANCEMENT = {
         { "t": "back/ : prisma init fait (prisma/schema.prisma)", "ok": true },
         { "t": "back/ : prisma.config.ts au bon nom + dotenv installé", "ok": true },
         { "t": "back/src/server.ts : serveur Express de base + route GET /api/health", "ok": true },
-        { "t": "Vérif : /api/health répond via le proxy (localhost:5173/api/health)", "ok": false },
-        { "t": ".gitignore : node_modules, dist, generated, .env", "ok": false },
+        { "t": "Vérif : /api/health répond via le proxy (localhost:5173/api/health)", "ok": true },
+        { "t": ".gitignore : node_modules, dist, generated, .env", "ok": true },
         { "t": "back/src/server.ts : brancher socket.io sur le serveur HTTP", "ok": true },
         { "t": "front/ : projet Vite react-ts créé", "ok": true },
         { "t": "front/ : socket.io-client + react-router-dom installés", "ok": true },
@@ -61,10 +61,8 @@ window.AVANCEMENT = {
       "titre": "Import des ressources de cours (point de départ, pas la version finale)",
       "chap": ["ch-ws", "ch-dest", "ch-orga"],
       "items": [
-        { "t": "Chat global + liste des connectés (back/src/socket/chat-global.ts, front/src/pages/ChatGlobal.tsx)", "ok": true },
-        { "t": "Messages privés vers un socket (back/src/socket/messages-prives.ts, front/src/pages/MessagesPrives.tsx)", "ok": true },
-        { "t": "Salons : join / leave / message, liste blanche des salons (back/src/socket/salons.ts, front/src/pages/Salons.tsx)", "ok": true },
-        { "t": "Namespace /admin protégé par token + annonces vers les salons (back/src/socket/admin-annonces.ts, front/src/pages/AdminAnnonces.tsx)", "ok": true }
+        { "t": "Salons : join / leave / message, liste blanche des salons (back/src/socket/room.socket.ts + services/room.service.ts, front/src/pages/RoomsPage.tsx)", "ok": true },
+        { "t": "Namespace /admin protégé par token + annonces vers les salons (back/src/socket/admin.socket.ts + auth/socket-auth.ts, front/src/pages/AdminPage.tsx)", "ok": true }
       ]
     },
     {
