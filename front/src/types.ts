@@ -1,0 +1,15 @@
+// Payloads échangés avec le back (voir back/src/types.ts).
+export type AuthUser = { id: number; username: string; role: "USER" | "ADMIN" };
+
+export type RoomInfo = { name: string; status: "OPEN" | "IN_GAME" | "FINISHED" };
+
+export type RoomMessage = { room: string; from: string; text: string };
+export type PrivateMessage = { from: string; to: string; text: string };
+
+export type QuestionType = "NUMBER" | "BOOLEAN" | "OPTIONS" | "TEXT";
+
+// Vue du salon : la question et qui a voté, jamais les réponses.
+export type QuestionForRoom = { id: number; label: string; type: QuestionType; options: string[]; closesAt: string; votedUsernames: string[] };
+
+// Réponse d'un accusé de réception : succès (+ données) ou refus motivé.
+export type AckResponse<Data extends object = Record<never, never>> = ({ ok: true } & Data) | { ok: false; error: string };

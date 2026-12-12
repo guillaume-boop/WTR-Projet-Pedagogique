@@ -1,5 +1,5 @@
 window.AVANCEMENT = {
-  "maj": "2026-12-02",
+  "maj": "2026-12-12",
   "etapes": [
     {
       "id": "stack",
@@ -47,8 +47,8 @@ window.AVANCEMENT = {
         { "t": "back/ : prisma init fait (prisma/schema.prisma)", "ok": true },
         { "t": "back/ : prisma.config.ts au bon nom + dotenv installé", "ok": true },
         { "t": "back/src/server.ts : serveur Express de base + route GET /api/health", "ok": true },
-        { "t": "Vérif : /api/health répond via le proxy (localhost:5173/api/health)", "ok": false },
-        { "t": ".gitignore : node_modules, dist, generated, .env", "ok": false },
+        { "t": "Vérif : /api/health répond via le proxy (localhost:5173/api/health)", "ok": true },
+        { "t": ".gitignore : node_modules, dist, generated, .env", "ok": true },
         { "t": "back/src/server.ts : brancher socket.io sur le serveur HTTP", "ok": true },
         { "t": "front/ : projet Vite react-ts créé", "ok": true },
         { "t": "front/ : socket.io-client + react-router-dom installés", "ok": true },
@@ -61,10 +61,8 @@ window.AVANCEMENT = {
       "titre": "Import des ressources de cours (point de départ, pas la version finale)",
       "chap": ["ch-ws", "ch-dest", "ch-orga"],
       "items": [
-        { "t": "Chat global + liste des connectés (back/src/socket/chat-global.ts, front/src/pages/ChatGlobal.tsx)", "ok": true },
-        { "t": "Messages privés vers un socket (back/src/socket/messages-prives.ts, front/src/pages/MessagesPrives.tsx)", "ok": true },
-        { "t": "Salons : join / leave / message, liste blanche des salons (back/src/socket/salons.ts, front/src/pages/Salons.tsx)", "ok": true },
-        { "t": "Namespace /admin protégé par token + annonces vers les salons (back/src/socket/admin-annonces.ts, front/src/pages/AdminAnnonces.tsx)", "ok": true }
+        { "t": "Salons : join / leave / message, liste blanche des salons (back/src/socket/room.socket.ts + services/room.service.ts, front/src/pages/RoomsPage.tsx)", "ok": true },
+        { "t": "Namespace /admin protégé par token + annonces vers les salons (back/src/socket/admin.socket.ts + auth/socket-auth.ts, front/src/pages/AdminPage.tsx)", "ok": true }
       ]
     },
     {
@@ -83,10 +81,10 @@ window.AVANCEMENT = {
       "id": "socle",
       "titre": "Socle : données, comptes, fixtures",
       "items": [
-        { "t": "Schéma : users, salons, questions, pronos, messages, actus, exclusions", "ok": false },
-        { "t": "Connexion et rôles user / admin", "ok": false },
-        { "t": "Authentification des connexions WebSocket et SSE", "ok": false },
-        { "t": "Fixtures : 1 admin + plusieurs users, salons et questions de test", "ok": false }
+        { "t": "Schéma : users, salons, questions, pronos, messages, actus, exclusions", "ok": true },
+        { "t": "Connexion et rôles user / admin", "ok": true },
+        { "t": "Authentification des connexions WebSocket et SSE", "ok": true },
+        { "t": "Fixtures : 1 admin + plusieurs users, salons et questions de test", "ok": true }
       ]
     },
     {
@@ -94,10 +92,10 @@ window.AVANCEMENT = {
       "titre": "Salon en direct · WebSocket · 2 pts",
       "chap": ["ch-ws", "ch-dest"],
       "items": [
-        { "t": "Rejoindre / quitter un salon (refusé si exclu, ou si partie en cours et non inscrit)", "ok": false },
-        { "t": "Joueur reconnu par son compte, pas son socket.id : un inscrit qui recharge la page revient", "ok": false },
-        { "t": "Chat en temps réel dans le salon", "ok": false },
-        { "t": "Liste des connectés du salon", "ok": false }
+        { "t": "Rejoindre / quitter un salon (refusé si exclu, ou si partie en cours et non inscrit)", "ok": true },
+        { "t": "Joueur reconnu par son compte, pas son socket.id : un inscrit qui recharge la page revient", "ok": true },
+        { "t": "Chat en temps réel dans le salon", "ok": true },
+        { "t": "Liste des connectés du salon", "ok": true }
       ]
     },
     {
@@ -105,9 +103,9 @@ window.AVANCEMENT = {
       "titre": "Question et chrono côté serveur",
       "chap": ["ch-ws", "ch-tout"],
       "items": [
-        { "t": "L'admin pose une question dans un salon (intitulé, options, durée)", "ok": false },
-        { "t": "Le chrono est tenu par le serveur ; le client affiche seulement le compte à rebours", "ok": false },
-        { "t": "Fermeture automatique du vote à la fin du chrono, annoncée au salon", "ok": false }
+        { "t": "L'admin pose une question dans un salon (intitulé, options, durée)", "ok": true },
+        { "t": "Le chrono est tenu par le serveur ; le client affiche seulement le compte à rebours", "ok": true },
+        { "t": "Fermeture automatique du vote à la fin du chrono, annoncée au salon", "ok": true }
       ]
     },
     {
@@ -115,11 +113,11 @@ window.AVANCEMENT = {
       "titre": "Pronostic = interaction en direct · WebSocket · 2 pts",
       "chap": ["ch-ws", "ch-tout"],
       "items": [
-        { "t": "Le user envoie son prono (emit + ack)", "ok": false },
-        { "t": "Le serveur valide : vote ouvert, option valide, pas déjà voté, pas exclu", "ok": false },
-        { "t": "Confirmation ou refus motivé renvoyé aussitôt (ack)", "ok": false },
-        { "t": "Le salon voit « X a voté » (sans son choix)", "ok": false },
-        { "t": "Le serveur n'envoie que ce qui doit être vu (rien de caché à filtrer côté front)", "ok": false }
+        { "t": "Le user envoie son prono (emit + ack)", "ok": true },
+        { "t": "Le serveur valide : vote ouvert, option valide, pas déjà voté, pas exclu", "ok": true },
+        { "t": "Confirmation ou refus motivé renvoyé aussitôt (ack)", "ok": true },
+        { "t": "Le salon voit « X a voté » (sans son choix)", "ok": true },
+        { "t": "Le serveur n'envoie que ce qui doit être vu (rien de caché à filtrer côté front)", "ok": true }
       ]
     },
     {
@@ -127,8 +125,8 @@ window.AVANCEMENT = {
       "titre": "Socle SSE",
       "chap": ["ch-sse"],
       "items": [
-        { "t": "Route SSE (3 headers, flushHeaders, close)", "ok": false },
-        { "t": "EventSource côté React, ouvert à la racine de l'appli (close au démontage)", "ok": false }
+        { "t": "Route SSE (3 headers, flushHeaders, close)", "ok": true },
+        { "t": "EventSource côté React, ouvert à la racine de l'appli (close au démontage)", "ok": true }
       ]
     },
     {
@@ -188,10 +186,10 @@ window.AVANCEMENT = {
       "titre": "Messages privés · WebSocket · bonus 0,5",
       "chap": ["ch-dest"],
       "items": [
-        { "t": "Choisir un destinataire parmi les membres du salon", "ok": false },
-        { "t": "Seul le destinataire reçoit le message, sur tous ses onglets (une room par utilisateur, pas le socket.id)", "ok": false },
-        { "t": "L'expéditeur voit son propre message (io.to n'envoie pas à l'émetteur)", "ok": false },
-        { "t": "Refus si le destinataire n'est pas dans le salon ou si l'expéditeur est exclu", "ok": false }
+        { "t": "Choisir un destinataire parmi les membres du salon", "ok": true },
+        { "t": "Seul le destinataire reçoit le message, sur tous ses onglets (une room par utilisateur, pas le socket.id)", "ok": true },
+        { "t": "L'expéditeur voit son propre message (io.to n'envoie pas à l'émetteur)", "ok": true },
+        { "t": "Refus si le destinataire n'est pas dans le salon ou si l'expéditeur est exclu", "ok": true }
       ]
     },
     {
