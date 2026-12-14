@@ -2,6 +2,7 @@ import { BrowserRouter, NavLink, Navigate, Route, Routes } from "react-router-do
 import { useAuth } from "./auth/auth-context";
 import AuthProvider from "./auth/AuthProvider";
 import SseProvider from "./realtime/SseProvider";
+import NewsFeed from "./components/NewsFeed";
 import AdminPage from "./pages/AdminPage";
 import LoginPage from "./pages/LoginPage";
 import RoomsPage from "./pages/RoomsPage";
@@ -21,6 +22,7 @@ function AppRoutes() {
         <Route path={page.path} element={page.element} />
         <Route path="*" element={<Navigate to={page.path} replace />} />
       </Routes>
+      <NewsFeed />
     </>
   );
 }

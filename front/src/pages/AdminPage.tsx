@@ -6,7 +6,8 @@ import RoomSelect from "../components/RoomSelect";
 
 // Espace admin : namespace /admin, réservé au rôle ADMIN (vérifié par le back).
 // Poser une question dans un salon ; le back tient le chrono et ferme le vote.
-// Back : back/src/socket/admin.socket.ts
+// Publier une actu : POST HTTP, puis le back la pousse à tous en SSE.
+// Back : back/src/socket/admin.socket.ts, back/src/news/news.routes.ts
 const QUESTION_TYPES: Record<QuestionType, string> = { NUMBER: "nombre", BOOLEAN: "vrai / faux", OPTIONS: "options", TEXT: "texte" };
 const OPTION_SLOTS = 4;
 
@@ -19,6 +20,8 @@ export default function AdminPage() {
   const [options, setOptions] = useState<string[]>(Array(OPTION_SLOTS).fill(""));
   const [durationSeconds, setDurationSeconds] = useState(30);
   const [message, setMessage] = useState("");
+  const [newsText, setNewsText] = useState("");
+  const [newsMessage, setNewsMessage] = useState("");
 
   useEffect(() => {
     const socket = connect(NAMESPACES.admin);
@@ -31,6 +34,13 @@ export default function AdminPage() {
     const request = { room, label, type, durationSeconds, options: options.filter((option) => option.trim() !== "") };
     socketRef.current?.emit("question:create", request, (response: AckResponse<{ question: QuestionForRoom }>) =>
       setMessage(ackText(response, ({ question }) => `question posée dans ${room} : ${question.label}`)));
+  };
+
+  const handlePublishNews = async (e: FormEvent) => {
+    e.preventDefault();
+    const res = await fetch("/api/news", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: newsText }) });
+    setNewsMessage(res.ok ? "actualité publiée" : `refusé : ${(await res.json()).error}`);
+    if (res.ok) setNewsText("");
   };
 
   return (
@@ -52,6 +62,13 @@ export default function AdminPage() {
         <button type="submit">Poser</button>
       </form>
       <p>{message}</p>
+
+      <h3>Publier une actualité</h3>
+      <form onSubmit={handlePublishNews}>
+        <input placeholder="annonce" autoComplete="off" required maxLength={500} value={newsText} onChange={(e) => setNewsText(e.target.value)} />
+        <button type="submit">Publier</button>
+      </form>
+      <p>{newsMessage}</p>
     </section>
   );
 }
