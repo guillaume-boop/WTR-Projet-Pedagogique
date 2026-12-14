@@ -11,5 +11,8 @@ export type QuestionType = "NUMBER" | "BOOLEAN" | "OPTIONS" | "TEXT";
 // Vue du salon : la question et qui a voté, jamais les réponses.
 export type QuestionForRoom = { id: number; label: string; type: QuestionType; options: string[]; closesAt: string; votedUsernames: string[] };
 
+// Actualité : historique via GET /api/news, puis event SSE "news".
+export type NewsItem = { id: number; text: string; createdAt: string };
+
 // Réponse d'un accusé de réception : succès (+ données) ou refus motivé.
 export type AckResponse<Data extends object = Record<never, never>> = ({ ok: true } & Data) | { ok: false; error: string };

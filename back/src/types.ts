@@ -14,3 +14,6 @@ export type AckResponse<Data extends object = Record<never, never>> = ({ ok: tru
 
 // Ce que voit le salon d'une question : jamais le choix de chacun, seulement qui a voté.
 export type QuestionForRoom = { id: number; label: string; type: QuestionType; options: string[]; closesAt: Date; votedUsernames: string[] };
+
+// Actualité poussée en SSE (event "news") et renvoyée par GET /api/news.
+export type NewsItem = { id: number; text: string; createdAt: Date };
