@@ -4,7 +4,7 @@ import { authRouter } from "./auth/auth.routes.js";
 import { PORT } from "./config.js";
 import { registerAdminSocket, rescheduleOpenQuestions } from "./socket/admin.socket.js";
 import { registerParticipantSocket } from "./socket/participant.socket.js";
-import { newsRouter } from "./news/news.routes.js";
+import { createNewsRouter } from "./news/news.routes.js";
 import { sseRouter } from "./sse/sse.routes.js";
 import type { AppServer } from "./types.js";
 
@@ -15,7 +15,6 @@ app.use(express.json());
 app.get("/api/health", (_req, res) => { res.json({ ok: true });});
 app.use(authRouter);
 app.use(sseRouter);
-app.use(newsRouter);
 
 // app.listen renvoie le serveur HTTP : socket.io se greffe dessus
 const server = app.listen(PORT, () => { console.log(`Back sur http://localhost:${PORT}`); });
@@ -28,4 +27,5 @@ const io: AppServer = new Server(server);
 // "/" = joueurs, "/admin" = admin.
 registerParticipantSocket(io);
 registerAdminSocket(io);
+app.use(createNewsRouter(io));
 await rescheduleOpenQuestions(io);

@@ -10,11 +10,16 @@ const NEWS_MAX_LENGTH = 500;
 
 export const listRecentNews = (): Promise<NewsItem[]> => db.news.findMany({ orderBy: { id: "desc" }, take: NEWS_HISTORY_SIZE });
 
-// Valide l'actu de l'admin, l'enregistre, puis la pousse à toutes les connexions SSE ouvertes (event "news").
-export const publishNews = async (request: unknown): Promise<AckResponse<{ news: NewsItem }>> => {
+// Enregistre l'actu puis la pousse à toutes les connexions SSE ouvertes (event "news").
+export const publishNews = async (text: string) => {
+    const news = await db.news.create({ data: { text } });
+    sendToAll("news", news);
+    return news;
+};
+
+// Actu saisie par l'admin : validée ici, frontière avec le client.
+export const publishAdminNews = async (request: unknown): Promise<AckResponse<{ news: NewsItem }>> => {
     const { text } = (request ?? {}) as { text?: unknown };
     if (!isNonEmptyString(text) || text.trim().length > NEWS_MAX_LENGTH) return fail("NEWS_INVALID");
-    const news = await db.news.create({ data: { text: text.trim() } });
-    sendToAll("news", news);
-    return { ok: true, news };
+    return { ok: true, news: await publishNews(text.trim()) };
 };

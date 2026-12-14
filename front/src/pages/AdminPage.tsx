@@ -1,12 +1,13 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ackText, NAMESPACES } from "../realtime/socket";
 import { useSocket } from "../realtime/useSocket";
-import type { AckResponse, QuestionForRoom, QuestionType, RoomInfo } from "../types";
+import type { AckResponse, QuestionAwaitingResult, QuestionForRoom, QuestionType, RoomInfo } from "../types";
+import QuestionResultForm from "../components/QuestionResultForm";
 import RoomSelect from "../components/RoomSelect";
 
 // Espace admin : namespace /admin, réservé au rôle ADMIN (vérifié par le back).
 // Poser une question dans un salon ; le back tient le chrono et ferme le vote.
-// Publier une actu : POST HTTP, puis le back la pousse à tous en SSE.
+// Publier une actu ou le résultat d'une question : POST HTTP, puis le back pousse l'actu à tous en SSE.
 // Back : back/src/socket/admin.socket.ts, back/src/news/news.routes.ts
 const QUESTION_TYPES: Record<QuestionType, string> = { NUMBER: "nombre", BOOLEAN: "vrai / faux", OPTIONS: "options", TEXT: "texte" };
 const OPTION_SLOTS = 4;
@@ -22,10 +23,14 @@ export default function AdminPage() {
   const [message, setMessage] = useState("");
   const [newsText, setNewsText] = useState("");
   const [newsMessage, setNewsMessage] = useState("");
+  // Questions fermées sans résultat, tenues à jour par le back via le socket admin.
+  const [awaitingResult, setAwaitingResult] = useState<QuestionAwaitingResult[]>([]);
+  const [resultMessage, setResultMessage] = useState("");
 
   useEffect(() => {
     const socket = connect(NAMESPACES.admin);
     socket.on("rooms", setRooms);
+    socket.on("questions:awaiting-result", setAwaitingResult);
   }, [connect]);
 
   const handleCreate = (e: FormEvent) => {
@@ -41,6 +46,11 @@ export default function AdminPage() {
     const res = await fetch("/api/news", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: newsText }) });
     setNewsMessage(res.ok ? "actualité publiée" : `refusé : ${(await res.json()).error}`);
     if (res.ok) setNewsText("");
+  };
+
+  const publishResult = async (questionId: number, value: string) => {
+    const res = await fetch(`/api/questions/${questionId}/result`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ value }) });
+    setResultMessage(res.ok ? "résultat publié" : `refusé : ${(await res.json()).error}`);
   };
 
   return (
@@ -69,6 +79,11 @@ export default function AdminPage() {
         <button type="submit">Publier</button>
       </form>
       <p>{newsMessage}</p>
+
+      <h3>Résultats à publier</h3>
+      {awaitingResult.length === 0 && <p>Aucune question en attente de résultat</p>}
+      {awaitingResult.map((question) => <QuestionResultForm key={question.id} question={question} onPublish={publishResult} />)}
+      <p>{resultMessage}</p>
     </section>
   );
 }

@@ -1,6 +1,6 @@
 import { requireAdmin } from "../auth/socket-auth.js";
 import type { Question } from "../generated/prisma/client.js";
-import { createQuestion, findOpenQuestions, scheduleClose, toQuestionForRoom } from "../services/question.service.js";
+import { createQuestion, findOpenQuestions, listQuestionsAwaitingResult, scheduleClose, toQuestionForRoom } from "../services/question.service.js";
 import { listRooms } from "../services/room.service.js";
 import type { AckResponse, AppServer, QuestionForRoom } from "../types.js";
 import { onWithAck } from "../utils/ack.js";
@@ -8,11 +8,16 @@ import { onWithAck } from "../utils/ack.js";
 // Namespace admin, réservé au rôle ADMIN : poser une question dans un salon.
 export const ADMIN_NAMESPACE = "/admin";
 
-// À la fin du chrono : le salon apprend que le vote est fermé.
+// Liste des questions à trancher, poussée à tous les onglets admin quand elle change.
+export const pushQuestionsAwaitingResult = async (io: AppServer) =>
+    io.of(ADMIN_NAMESPACE).emit("questions:awaiting-result", await listQuestionsAwaitingResult());
+
+// À la fin du chrono : le salon apprend que le vote est fermé, l'admin a un résultat à publier.
 const scheduleQuestionClose = (io: AppServer, question: Question, roomName: string) =>
     scheduleClose(question, () => {
         io.to(roomName).emit("question:closed", { id: question.id });
         io.to(roomName).emit("room:info", `Vote fermé : ${question.label}`);
+        void pushQuestionsAwaitingResult(io);
     });
 
 // Au démarrage du serveur : les questions encore ouvertes retrouvent leur chrono.
@@ -39,5 +44,6 @@ export const registerAdminSocket = (io: AppServer) => {
 
         socket.on("disconnect", (reason) => console.log("[admin] Admin parti :", socket.data.user.username, `(${reason})`));
         socket.emit("rooms", await listRooms());
+        socket.emit("questions:awaiting-result", await listQuestionsAwaitingResult());
     });
 };

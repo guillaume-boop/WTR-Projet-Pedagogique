@@ -1,7 +1,7 @@
 import { db } from "../db.js";
 import { fail } from "../errors.js";
 import { QuestionType, type Question, type Room } from "../generated/prisma/client.js";
-import type { AckResponse, QuestionForRoom } from "../types.js";
+import type { AckResponse, QuestionAwaitingResult, QuestionForRoom } from "../types.js";
 import { isListOfNonEmptyStrings, isNonEmptyString } from "../utils/validation.js";
 import { findRoomByName } from "./room.service.js";
 
@@ -51,6 +51,25 @@ export const createQuestion = async (request: unknown): Promise<AckResponse<{ qu
         },
     });
     return { ok: true, question, room };
+};
+
+// Questions fermées sans bonne réponse : ce que l'admin doit encore trancher.
+export const listQuestionsAwaitingResult = async (): Promise<QuestionAwaitingResult[]> => {
+    const questions = await db.question.findMany({ where: { closed: true, answer: null }, include: { room: true }, orderBy: { closesAt: "asc" } });
+    return questions.map(({ id, room, label, type, options }) => ({ id, room: room.name, label, type, options }));
+};
+
+// Enregistre la bonne réponse d'une question fermée, une seule fois (pas de correction possible).
+export const setQuestionAnswer = async (questionId: number, value: unknown): Promise<AckResponse<{ question: Question & { room: Room } }>> => {
+    const question = Number.isInteger(questionId) ? await db.question.findUnique({ where: { id: questionId }, include: { room: true } }) : null;
+    if (!question) return fail("QUESTION_UNKNOWN");
+    if (!question.closed) return fail("VOTE_NOT_CLOSED");
+    const answer = typeof value === "string" ? value.trim() : "";
+    if (!isValidValue[question.type](answer, question.options)) return fail("VALUE_INVALID");
+    // Écriture conditionnelle : deux onglets admin qui publient en même temps n'enregistrent qu'une réponse.
+    const { count } = await db.question.updateMany({ where: { id: question.id, answer: null }, data: { answer } });
+    if (count === 0) return fail("RESULT_ALREADY_PUBLISHED");
+    return { ok: true, question: { ...question, answer } };
 };
 
 // Le chrono est tenu par le serveur : fermeture à closesAt, même si personne ne fait rien.
