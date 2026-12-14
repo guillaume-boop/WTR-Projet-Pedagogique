@@ -20,6 +20,8 @@ export const ERRORS = {
     RECIPIENT_NOT_IN_ROOM: "Destinataire absent du salon",
     TEXT_EMPTY: "Message vide",
     NEWS_INVALID: "Actualité vide ou trop longue",
+    VOTE_NOT_CLOSED: "Le vote n'est pas encore fermé",
+    RESULT_ALREADY_PUBLISHED: "Résultat déjà publié",
 } as const;
 
 export type ErrorCode = keyof typeof ERRORS;

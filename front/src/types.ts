@@ -11,6 +11,9 @@ export type QuestionType = "NUMBER" | "BOOLEAN" | "OPTIONS" | "TEXT";
 // Vue du salon : la question et qui a voté, jamais les réponses.
 export type QuestionForRoom = { id: number; label: string; type: QuestionType; options: string[]; closesAt: string; votedUsernames: string[] };
 
+// Question fermée dont l'admin doit publier la bonne réponse (poussée sur le namespace /admin).
+export type QuestionAwaitingResult = { id: number; room: string; label: string; type: QuestionType; options: string[] };
+
 // Actualité : historique via GET /api/news, puis event SSE "news".
 export type NewsItem = { id: number; text: string; createdAt: string };
 
