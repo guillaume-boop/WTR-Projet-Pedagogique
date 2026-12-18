@@ -29,12 +29,15 @@ export default function NewsFeed() {
   }, [source]);
 
   return (
-    <aside>
+    <aside className="panel" aria-label="Actualités">
       <h3>Actualités</h3>
-      {news.length === 0 && <p>Aucune actualité</p>}
-      <ul>
+      {news.length === 0 && <p className="muted">Aucune actualité pour le moment</p>}
+      <ul className="news-list">
         {news.map(({ id, text, createdAt }) => (
-          <li key={id}><small>{new Date(createdAt).toLocaleTimeString()}</small> {text}</li>
+          <li key={id} className="news-item">
+            <time className="news-time" dateTime={createdAt}>{new Date(createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}</time>
+            {text}
+          </li>
         ))}
       </ul>
     </aside>

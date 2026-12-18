@@ -1,12 +1,10 @@
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useSse } from "../realtime/sse-context";
 import type { Notification } from "../types";
 
 // Durée d'affichage d'un bandeau (minuteur d'affichage seulement : aucune requête au serveur).
 const NOTIFICATION_DISPLAY_MS = 5000;
 
-const STACK_STYLE: CSSProperties = { position: "fixed", top: 8, right: 8, zIndex: 1, display: "flex", flexDirection: "column", gap: 4 };
-const TOAST_STYLE: CSSProperties = { background: "#222", color: "#fff", padding: "6px 10px", borderRadius: 4 };
 
 type ShownNotification = Notification & { key: number };
 
@@ -31,10 +29,11 @@ export default function Notifications() {
   }, [source]);
 
   return (
-    <div style={STACK_STYLE} role="status">
+    <div className="toasts" role="status">
       {shown.map(({ key, text }) => (
-        <div key={key} style={TOAST_STYLE}>
-          {text} <button aria-label="Fermer" onClick={() => dismiss(key)}>×</button>
+        <div key={key} className="toast">
+          <span>{text}</span>
+          <button aria-label="Fermer" onClick={() => dismiss(key)}>×</button>
         </div>
       ))}
     </div>
