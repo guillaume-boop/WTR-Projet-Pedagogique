@@ -3,6 +3,7 @@ import { db } from "../db.js";
 import { fail } from "../errors.js";
 import type { Question } from "../generated/prisma/client.js";
 import { getUsernamesInRoom } from "../services/presence.service.js";
+import { requestDashboardUpdate } from "../services/dashboard.service.js";
 import { notify } from "../services/notification.service.js";
 import {
     CLOSING_REMINDER_SECONDS,
@@ -40,6 +41,7 @@ const scheduleQuestionClose = (io: AppServer, question: Question, roomName: stri
         io.to(roomName).emit("room:info", `Vote fermé : ${question.label}`);
         void pushQuestionsAwaitingResult(io);
         void pushRooms(io);
+        requestDashboardUpdate();
     });
 };
 
@@ -63,6 +65,7 @@ export const registerAdminSocket = (io: AppServer) => {
             reply({ ok: true, question });
             io.to(result.room.name).emit("question:opened", question);
             scheduleQuestionClose(io, result.question, result.room.name);
+            requestDashboardUpdate();
             // Prévient aussi les membres qui ne sont pas dans le salon en ce moment.
             for (const user of await listActiveMembers(result.room.id)) notify(user.id, `Nouvelle question dans ${result.room.name} : ${question.label}`);
         });

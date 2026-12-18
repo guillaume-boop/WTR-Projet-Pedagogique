@@ -8,6 +8,11 @@ const clients = new Set<SseClient>();
 export const addSseClient = (client: SseClient) => clients.add(client);
 export const removeSseClient = (client: SseClient) => clients.delete(client);
 
+// Comptes USER distincts avec au moins un flux ouvert : 3 onglets d'un même compte comptent pour 1.
+export const countConnectedUsers = () => new Set([...clients].filter((client) => client.user.role === "USER").map((client) => client.user.id)).size;
+
+export const isAdminConnected = () => [...clients].some((client) => client.user.role === "ADMIN");
+
 // Écrit un événement nommé au format SSE.
 const write = (res: Response, event: string, data: unknown) => res.write(`event: ${event}\ndata: ${JSON.stringify(data)}\n\n`);
 

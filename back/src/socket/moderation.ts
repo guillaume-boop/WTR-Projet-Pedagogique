@@ -1,3 +1,4 @@
+import { requestDashboardUpdate } from "../services/dashboard.service.js";
 import { notify } from "../services/notification.service.js";
 import { clearRoomForUser } from "../services/presence.service.js";
 import { markExcluded } from "../services/room.service.js";
@@ -18,6 +19,7 @@ export const excludeFromRoom = async (io: AppServer, user: { id: number; usernam
     io.to(userRoom(user.id)).emit("room:excluded", { room: room.name, reason });
     notify(user.id, `Vous avez été exclu de ${room.name} : ${reason}`);
     sendPresentUsernames(io, room);
+    requestDashboardUpdate();
     io.to(room.name).emit("room:info", `${user.username} a été exclu (${reason})`);
     return { ok: true };
 };

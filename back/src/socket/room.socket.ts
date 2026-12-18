@@ -1,4 +1,5 @@
 import { db } from "../db.js";
+import { requestDashboardUpdate } from "../services/dashboard.service.js";
 import { getPresence, getUsernamesInRoom, removePresence } from "../services/presence.service.js";
 import { findOpenQuestion, toQuestionForRoom } from "../services/question.service.js";
 import { enterRoom, isActiveMember } from "../services/room.service.js";
@@ -23,6 +24,7 @@ export const registerRoomHandlers = (io: AppServer, socket: AppSocket) => {
         presence.room = null;
         socket.leave(previous.name);
         sendPresentUsernames(io, previous);
+        requestDashboardUpdate();
         socket.to(previous.name).emit("room:info", `${user.username} a quitté ${previous.name}`);
     };
 
@@ -40,6 +42,7 @@ export const registerRoomHandlers = (io: AppServer, socket: AppSocket) => {
         reply({ ok: true, room: room.name });
 
         sendPresentUsernames(io, room);
+        requestDashboardUpdate();
         // socket.to(room) : salon member mais pas moi
         socket.to(room.name).emit("room:info", `${user.username} a rejoint ${room.name}`);
         // Question déjà ouverte : l'arrivant la reçoit aussitôt.
@@ -65,6 +68,7 @@ export const registerRoomHandlers = (io: AppServer, socket: AppSocket) => {
         const room = removePresence(socket.id)?.room;
         if (!room) return;
         sendPresentUsernames(io, room);
+        requestDashboardUpdate();
         io.to(room.name).emit("room:info", `${user.username} s'est déconnecté`);
     });
 };
