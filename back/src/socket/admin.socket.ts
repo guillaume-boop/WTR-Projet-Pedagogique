@@ -1,11 +1,15 @@
 import { requireAdmin } from "../auth/socket-auth.js";
+import { db } from "../db.js";
+import { fail } from "../errors.js";
 import type { Question } from "../generated/prisma/client.js";
+import { getUsernamesInRoom } from "../services/presence.service.js";
 import { createQuestion, findOpenQuestions, listQuestionsAwaitingResult, scheduleClose, toQuestionForRoom } from "../services/question.service.js";
-import { listRooms } from "../services/room.service.js";
-import type { AckResponse, AppServer, QuestionForRoom } from "../types.js";
+import { findRoomByName, listActiveMembers, listRooms } from "../services/room.service.js";
+import type { AckResponse, AppServer, QuestionForRoom, RoomMember } from "../types.js";
 import { onWithAck } from "../utils/ack.js";
+import { excludeFromRoom, MANUAL_EXCLUSION_REASON } from "./moderation.js";
 
-// Namespace admin, réservé au rôle ADMIN : poser une question dans un salon.
+// Namespace admin, réservé au rôle ADMIN : poser une question dans un salon, exclure un joueur.
 export const ADMIN_NAMESPACE = "/admin";
 
 // Liste des questions à trancher, poussée à tous les onglets admin quand elle change.
@@ -40,6 +44,24 @@ export const registerAdminSocket = (io: AppServer) => {
             reply({ ok: true, question });
             io.to(result.room.name).emit("question:opened", question);
             scheduleQuestionClose(io, result.question, result.room.name);
+        });
+
+        // Modération : membres excluables d'un salon, à la demande (choix du salon, après une exclusion).
+        onWithAck<AckResponse<{ members: RoomMember[] }>>(socket, "room:members", async (roomName, reply) => {
+            const room = await findRoomByName(roomName);
+            if (!room) return reply(fail("ROOM_UNKNOWN"));
+            const present = getUsernamesInRoom(room.id);
+            const members = await listActiveMembers(room.id);
+            reply({ ok: true, members: members.map(({ username }) => ({ username, connected: present.includes(username) })) });
+        });
+
+        onWithAck<AckResponse>(socket, "member:exclude", async (request, reply) => {
+            const { room: roomName, username } = (request ?? {}) as { room?: unknown; username?: unknown };
+            const room = await findRoomByName(roomName);
+            if (!room) return reply(fail("ROOM_UNKNOWN"));
+            const user = typeof username === "string" ? await db.user.findUnique({ where: { username } }) : null;
+            if (!user) return reply(fail("MEMBER_UNKNOWN"));
+            reply(await excludeFromRoom(io, user, room, MANUAL_EXCLUSION_REASON));
         });
 
         socket.on("disconnect", (reason) => console.log("[admin] Admin parti :", socket.data.user.username, `(${reason})`));

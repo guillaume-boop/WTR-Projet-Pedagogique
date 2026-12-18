@@ -10,7 +10,7 @@ import { isNonEmptyString } from "../utils/validation.js";
 // C'est le serveur qui sait dans quel salon est chacun, pas le client. La room socket.io = le nom du salon.
 
 // Envoie la liste des pseudos présents à tout le salon (et seulement à lui).
-const sendPresentUsernames = (io: AppServer, room: { id: number; name: string }) => io.to(room.name).emit("room:participants", getUsernamesInRoom(room.id));
+export const sendPresentUsernames = (io: AppServer, room: { id: number; name: string }) => io.to(room.name).emit("room:participants", getUsernamesInRoom(room.id));
 
 export const registerRoomHandlers = (io: AppServer, socket: AppSocket) => {
     const { user } = socket.data;

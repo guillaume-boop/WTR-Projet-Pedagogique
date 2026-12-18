@@ -22,6 +22,8 @@ export const ERRORS = {
     NEWS_INVALID: "Actualité vide ou trop longue",
     VOTE_NOT_CLOSED: "Le vote n'est pas encore fermé",
     RESULT_ALREADY_PUBLISHED: "Résultat déjà publié",
+    MEMBER_UNKNOWN: "Ce joueur n'est pas membre de ce salon",
+    ALREADY_EXCLUDED: "Ce joueur est déjà exclu de ce salon",
 } as const;
 
 export type ErrorCode = keyof typeof ERRORS;

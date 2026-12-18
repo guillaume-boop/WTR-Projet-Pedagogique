@@ -15,6 +15,9 @@ export type AckResponse<Data extends object = Record<never, never>> = ({ ok: tru
 // Ce que voit le salon d'une question : jamais le choix de chacun, seulement qui a voté.
 export type QuestionForRoom = { id: number; label: string; type: QuestionType; options: string[]; closesAt: Date; votedUsernames: string[] };
 
+// Membre d'un salon vu par l'admin pour la modération.
+export type RoomMember = { username: string; connected: boolean };
+
 // Question fermée dont l'admin doit encore publier la bonne réponse.
 export type QuestionAwaitingResult = { id: number; room: string; label: string; type: QuestionType; options: string[] };
 

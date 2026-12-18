@@ -2,7 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { useAuth } from "../auth/auth-context";
 import { ackText, NAMESPACES } from "../realtime/socket";
 import { useSocket } from "../realtime/useSocket";
-import type { AckResponse, PrivateMessage, QuestionForRoom, RoomMessage, RoomInfo } from "../types";
+import type { AckResponse, PrivateMessage, QuestionForRoom, RoomExcluded, RoomMessage, RoomInfo } from "../types";
 import ParticipantList from "../components/ParticipantList";
 import MessageList from "../components/MessageList";
 import RoomQuestion from "../components/RoomQuestion";
@@ -51,6 +51,11 @@ export default function RoomsPage() {
     socket.on("prediction:voted", ({ questionId, username }: { questionId: number; username: string }) =>
       setQuestion((prev) => (prev?.id === questionId ? { ...prev, votedUsernames: [...prev.votedUsernames, username] } : prev)));
     socket.on("question:closed", () => setQuestionClosed(true));
+    // Exclusion : le serveur nous a déjà retirés du salon ; l'onglet qui y était revient à « aucun salon ».
+    socket.on("room:excluded", ({ room, reason }: RoomExcluded) => {
+      addLine(`Vous avez été exclu de ${room} : ${reason}`);
+      setCurrentRoom((prev) => (prev === room ? null : prev));
+    });
   }, [connect]);
 
   const joinRoom = (room: string) => {

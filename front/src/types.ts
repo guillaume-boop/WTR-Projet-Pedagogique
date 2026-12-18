@@ -11,6 +11,12 @@ export type QuestionType = "NUMBER" | "BOOLEAN" | "OPTIONS" | "TEXT";
 // Vue du salon : la question et qui a voté, jamais les réponses.
 export type QuestionForRoom = { id: number; label: string; type: QuestionType; options: string[]; closesAt: string; votedUsernames: string[] };
 
+// Membre d'un salon vu par l'admin pour la modération (namespace /admin, event "room:members").
+export type RoomMember = { username: string; connected: boolean };
+
+// Reçu par tous les onglets du joueur exclu.
+export type RoomExcluded = { room: string; reason: string };
+
 // Question fermée dont l'admin doit publier la bonne réponse (poussée sur le namespace /admin).
 export type QuestionAwaitingResult = { id: number; room: string; label: string; type: QuestionType; options: string[] };
 
