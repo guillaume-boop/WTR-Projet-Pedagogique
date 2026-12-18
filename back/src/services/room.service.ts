@@ -9,6 +9,8 @@ export const findRoomByName = async (name: unknown) => (typeof name === "string"
 
 const findMember = (userId: number, roomId: number) => db.member.findUnique({ where: { userId_roomId: { userId, roomId } } });
 
+export const finishRoom = (roomId: number) => db.room.update({ where: { id: roomId }, data: { status: "FINISHED" } });
+
 // Inscrit et pas exclu : peut écrire et pronostiquer.
 export const isActiveMember = async (userId: number, roomId: number) => {
     const member = await findMember(userId, roomId);

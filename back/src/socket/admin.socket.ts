@@ -7,6 +7,7 @@ import { createQuestion, findOpenQuestions, listQuestionsAwaitingResult, schedul
 import { findRoomByName, listActiveMembers, listRooms } from "../services/room.service.js";
 import type { AckResponse, AppServer, QuestionForRoom, RoomMember } from "../types.js";
 import { onWithAck } from "../utils/ack.js";
+import { pushRooms } from "./game.js";
 import { excludeFromRoom, MANUAL_EXCLUSION_REASON } from "./moderation.js";
 
 // Namespace admin, réservé au rôle ADMIN : poser une question dans un salon, exclure un joueur.
@@ -16,12 +17,14 @@ export const ADMIN_NAMESPACE = "/admin";
 export const pushQuestionsAwaitingResult = async (io: AppServer) =>
     io.of(ADMIN_NAMESPACE).emit("questions:awaiting-result", await listQuestionsAwaitingResult());
 
-// À la fin du chrono : le salon apprend que le vote est fermé, l'admin a un résultat à publier.
+// À la fin du chrono : le salon apprend que le vote est fermé, l'admin a un résultat à publier,
+// et les joueurs voient le salon passer en « partie en cours » (1re question).
 const scheduleQuestionClose = (io: AppServer, question: Question, roomName: string) =>
     scheduleClose(question, () => {
         io.to(roomName).emit("question:closed", { id: question.id });
         io.to(roomName).emit("room:info", `Vote fermé : ${question.label}`);
         void pushQuestionsAwaitingResult(io);
+        void pushRooms(io);
     });
 
 // Au démarrage du serveur : les questions encore ouvertes retrouvent leur chrono.

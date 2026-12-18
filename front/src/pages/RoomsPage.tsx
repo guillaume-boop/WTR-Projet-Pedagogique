@@ -9,6 +9,9 @@ import RoomQuestion from "../components/RoomQuestion";
 
 // Espace joueur : salons, présents, chat du salon, question en cours, prono, messages privés.
 // Back : back/src/socket/participant.socket.ts (+ room, prediction, private-message)
+// Libellé du bouton d'un salon selon son statut (liste renvoyée par le back à chaque changement).
+const ROOM_STATUS_LABELS: Record<RoomInfo["status"], string> = { OPEN: "", IN_GAME: "(partie en cours)", FINISHED: "(terminée)" };
+
 export default function RoomsPage() {
   const { user } = useAuth();
   const myUsername = user?.username ?? "";
@@ -86,7 +89,7 @@ export default function RoomsPage() {
       <h2>Salons <small>{status}</small></h2>
 
       {rooms.map(({ name, status: roomStatus }) => (
-        <button key={name} onClick={() => joinRoom(name)}>{name} {roomStatus === "OPEN" ? "" : "(partie en cours)"}</button>
+        <button key={name} onClick={() => joinRoom(name)}>{name} {ROOM_STATUS_LABELS[roomStatus]}</button>
       ))}{" "}
       <button onClick={leaveRoom} disabled={!currentRoom}>Quitter</button>
       <p>Salon courant : {currentRoom ?? "aucun"} {roomError}</p>
