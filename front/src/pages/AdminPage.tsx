@@ -1,12 +1,12 @@
 import { useEffect, useState, type FormEvent } from "react";
 import { ackText, NAMESPACES } from "../realtime/socket";
 import { useSocket } from "../realtime/useSocket";
-import type { AckResponse, QuestionAwaitingResult, QuestionForRoom, QuestionType, RoomInfo } from "../types";
+import type { AckResponse, QuestionAwaitingResult, QuestionForRoom, QuestionType, RoomInfo, RoomMember } from "../types";
 import QuestionResultForm from "../components/QuestionResultForm";
 import RoomSelect from "../components/RoomSelect";
 
 // Espace admin : namespace /admin, réservé au rôle ADMIN (vérifié par le back).
-// Poser une question dans un salon ; le back tient le chrono et ferme le vote.
+// Poser une question dans un salon ; le back tient le chrono et ferme le vote. Exclure un joueur d'un salon.
 // Publier une actu ou le résultat d'une question : POST HTTP, puis le back pousse l'actu à tous en SSE.
 // Back : back/src/socket/admin.socket.ts, back/src/news/news.routes.ts
 const QUESTION_TYPES: Record<QuestionType, string> = { NUMBER: "nombre", BOOLEAN: "vrai / faux", OPTIONS: "options", TEXT: "texte" };
@@ -26,6 +26,10 @@ export default function AdminPage() {
   // Questions fermées sans résultat, tenues à jour par le back via le socket admin.
   const [awaitingResult, setAwaitingResult] = useState<QuestionAwaitingResult[]>([]);
   const [resultMessage, setResultMessage] = useState("");
+  // Modération : membres non exclus du salon choisi, demandés au back à chaque choix et après chaque exclusion.
+  const [moderationRoom, setModerationRoom] = useState("");
+  const [members, setMembers] = useState<RoomMember[]>([]);
+  const [moderationMessage, setModerationMessage] = useState("");
 
   useEffect(() => {
     const socket = connect(NAMESPACES.admin);
@@ -52,6 +56,21 @@ export default function AdminPage() {
     const res = await fetch(`/api/questions/${questionId}/result`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ value }) });
     setResultMessage(res.ok ? "résultat publié" : `refusé : ${(await res.json()).error}`);
   };
+
+  const loadMembers = (roomName: string) =>
+    socketRef.current?.emit("room:members", roomName, (response: AckResponse<{ members: RoomMember[] }>) => setMembers(response.ok ? response.members : []));
+
+  const selectModerationRoom = (roomName: string) => {
+    setModerationRoom(roomName);
+    setModerationMessage("");
+    loadMembers(roomName);
+  };
+
+  const exclude = (username: string) =>
+    socketRef.current?.emit("member:exclude", { room: moderationRoom, username }, (response: AckResponse) => {
+      setModerationMessage(ackText(response, () => `${username} exclu de ${moderationRoom}`));
+      loadMembers(moderationRoom);
+    });
 
   return (
     <section>
@@ -84,6 +103,16 @@ export default function AdminPage() {
       {awaitingResult.length === 0 && <p>Aucune question en attente de résultat</p>}
       {awaitingResult.map((question) => <QuestionResultForm key={question.id} question={question} onPublish={publishResult} />)}
       <p>{resultMessage}</p>
+
+      <h3>Modération</h3>
+      <RoomSelect rooms={rooms} value={moderationRoom} onChange={selectModerationRoom} />
+      {moderationRoom && members.length === 0 && <p>Aucun membre à exclure</p>}
+      <ul>
+        {members.map(({ username, connected }) => (
+          <li key={username}>{username} {connected ? "(dans le salon)" : "(absent)"} <button onClick={() => exclude(username)}>Exclure</button></li>
+        ))}
+      </ul>
+      <p>{moderationMessage}</p>
     </section>
   );
 }

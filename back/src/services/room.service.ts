@@ -15,6 +15,21 @@ export const isActiveMember = async (userId: number, roomId: number) => {
     return member !== null && member.excludedAt === null;
 };
 
+// Membres inscrits et non exclus, connectés ou non : ceux que l'admin peut exclure.
+export const listActiveMembers = async (roomId: number) => {
+    const members = await db.member.findMany({ where: { roomId, excludedAt: null }, include: { user: true }, orderBy: { joinedAt: "asc" } });
+    return members.map((member) => member.user);
+};
+
+// Enregistre l'exclusion en base : le joueur ne peut plus revenir, écrire ni pronostiquer.
+export const markExcluded = async (userId: number, roomId: number, reason: string): Promise<AckResponse> => {
+    if (!(await findMember(userId, roomId))) return fail("MEMBER_UNKNOWN");
+    // Écriture conditionnelle : deux exclusions simultanées n'en enregistrent qu'une.
+    const { count } = await db.member.updateMany({ where: { userId, roomId, excludedAt: null }, data: { excludedAt: new Date(), exclusionReason: reason } });
+    if (count === 0) return fail("ALREADY_EXCLUDED");
+    return { ok: true };
+};
+
 // Entrée dans un salon : refusée si exclu, ou si la partie a commencé et qu'on n'est pas inscrit.
 // Pendant les inscriptions, la première entrée inscrit le joueur ; un inscrit qui recharge revient.
 export const enterRoom = async (userId: number, name: unknown): Promise<AckResponse<{ room: Room }>> => {
