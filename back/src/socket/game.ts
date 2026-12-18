@@ -1,6 +1,7 @@
 import type { Question, Room } from "../generated/prisma/client.js";
 import { splitPlayers } from "../services/game.service.js";
 import { publishNews } from "../services/news.service.js";
+import { notify } from "../services/notification.service.js";
 import { finishRoom, listRooms } from "../services/room.service.js";
 import type { AppServer } from "../types.js";
 import { excludeFromRoom } from "./moderation.js";
@@ -20,10 +21,12 @@ export const resolveQuestion = async (io: AppServer, question: Question & { room
 
     if (winners.length >= 2) {
         io.to(room.name).emit("room:info", `Survivants : ${winners.map((user) => user.username).join(", ")}`);
+        for (const user of winners) notify(user.id, `Bonne réponse ! Vous restez en jeu dans ${room.name}`);
         return;
     }
     // Un seul survivant : vainqueur. Aucun : tout le monde s'est trompé, partie terminée sans vainqueur.
     await finishRoom(room.id);
+    if (winners[0]) notify(winners[0].id, `Vous remportez ${room.name} !`);
     await publishNews(winners[0] ? `${winners[0].username} remporte ${room.name} !` : `Partie terminée dans ${room.name} : aucun survivant`);
     await pushRooms(io);
 };

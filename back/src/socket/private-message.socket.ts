@@ -1,5 +1,6 @@
 import { fail } from "../errors.js";
 import { findUserInRoom, getPresence } from "../services/presence.service.js";
+import { notify } from "../services/notification.service.js";
 import { isActiveMember } from "../services/room.service.js";
 import type { AckResponse, AppServer, AppSocket } from "../types.js";
 import { onWithAck } from "../utils/ack.js";
@@ -21,5 +22,6 @@ export const registerPrivateMessageHandlers = (io: AppServer, socket: AppSocket)
         reply({ ok: true });
         // Room du compte (pas le socket.id) : tous les onglets du destinataire, et ceux de l'expéditeur.
         io.to([userRoom(recipient.id), userRoom(user.id)]).emit("chat:private", { from: user.username, to: recipient.username, text });
+        notify(recipient.id, `Message privé de ${user.username}`);
     });
 };

@@ -72,6 +72,19 @@ export const setQuestionAnswer = async (questionId: number, value: unknown): Pro
     return { ok: true, question: { ...question, answer } };
 };
 
+// Rappel « vote bientôt fermé », envoyé ce nombre de secondes avant closesAt.
+export const CLOSING_REMINDER_SECONDS = 10;
+
+// Programmé seulement s'il reste plus que ce délai (question plus longue, ou pas encore dépassé après un redémarrage).
+export const scheduleClosingReminder = (question: Question, onReminder: () => void) => {
+    const delay = question.closesAt.getTime() - CLOSING_REMINDER_SECONDS * 1000 - Date.now();
+    if (delay > 0) setTimeout(onReminder, delay);
+};
+
+// Membres non exclus du salon qui n'ont pas encore voté pour cette question.
+export const listMembersWithoutPrediction = (question: Question) =>
+    db.user.findMany({ where: { members: { some: { roomId: question.roomId, excludedAt: null } }, predictions: { none: { questionId: question.id } } } });
+
 // Le chrono est tenu par le serveur : fermeture à closesAt, même si personne ne fait rien.
 // La 1re question fermée démarre la partie : le salon se ferme aux nouveaux joueurs.
 export const scheduleClose = (question: Question, onClosed: () => void) =>
