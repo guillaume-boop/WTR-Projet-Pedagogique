@@ -1,3 +1,4 @@
+import { notify } from "../services/notification.service.js";
 import { clearRoomForUser } from "../services/presence.service.js";
 import { markExcluded } from "../services/room.service.js";
 import type { AckResponse, AppServer } from "../types.js";
@@ -15,6 +16,7 @@ export const excludeFromRoom = async (io: AppServer, user: { id: number; usernam
     clearRoomForUser(user.id, room.id);
     io.in(userRoom(user.id)).socketsLeave(room.name);
     io.to(userRoom(user.id)).emit("room:excluded", { room: room.name, reason });
+    notify(user.id, `Vous avez été exclu de ${room.name} : ${reason}`);
     sendPresentUsernames(io, room);
     io.to(room.name).emit("room:info", `${user.username} a été exclu (${reason})`);
     return { ok: true };

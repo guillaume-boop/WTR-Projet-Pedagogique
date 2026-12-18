@@ -3,7 +3,17 @@ import { db } from "../db.js";
 import { fail } from "../errors.js";
 import type { Question } from "../generated/prisma/client.js";
 import { getUsernamesInRoom } from "../services/presence.service.js";
-import { createQuestion, findOpenQuestions, listQuestionsAwaitingResult, scheduleClose, toQuestionForRoom } from "../services/question.service.js";
+import { notify } from "../services/notification.service.js";
+import {
+    CLOSING_REMINDER_SECONDS,
+    createQuestion,
+    findOpenQuestions,
+    listMembersWithoutPrediction,
+    listQuestionsAwaitingResult,
+    scheduleClose,
+    scheduleClosingReminder,
+    toQuestionForRoom,
+} from "../services/question.service.js";
 import { findRoomByName, listActiveMembers, listRooms } from "../services/room.service.js";
 import type { AckResponse, AppServer, QuestionForRoom, RoomMember } from "../types.js";
 import { onWithAck } from "../utils/ack.js";
@@ -17,15 +27,21 @@ export const ADMIN_NAMESPACE = "/admin";
 export const pushQuestionsAwaitingResult = async (io: AppServer) =>
     io.of(ADMIN_NAMESPACE).emit("questions:awaiting-result", await listQuestionsAwaitingResult());
 
-// À la fin du chrono : le salon apprend que le vote est fermé, l'admin a un résultat à publier,
+// Chronos d'une question ouverte, tenus par le serveur.
+// Rappel : ceux qui n'ont pas encore voté sont notifiés (SSE) peu avant la fermeture.
+// Fermeture : le salon apprend que le vote est fermé, l'admin a un résultat à publier,
 // et les joueurs voient le salon passer en « partie en cours » (1re question).
-const scheduleQuestionClose = (io: AppServer, question: Question, roomName: string) =>
+const scheduleQuestionClose = (io: AppServer, question: Question, roomName: string) => {
+    scheduleClosingReminder(question, async () => {
+        for (const user of await listMembersWithoutPrediction(question)) notify(user.id, `Plus que ${CLOSING_REMINDER_SECONDS} s pour voter dans ${roomName}`);
+    });
     scheduleClose(question, () => {
         io.to(roomName).emit("question:closed", { id: question.id });
         io.to(roomName).emit("room:info", `Vote fermé : ${question.label}`);
         void pushQuestionsAwaitingResult(io);
         void pushRooms(io);
     });
+};
 
 // Au démarrage du serveur : les questions encore ouvertes retrouvent leur chrono.
 export const rescheduleOpenQuestions = async (io: AppServer) => {
@@ -47,6 +63,8 @@ export const registerAdminSocket = (io: AppServer) => {
             reply({ ok: true, question });
             io.to(result.room.name).emit("question:opened", question);
             scheduleQuestionClose(io, result.question, result.room.name);
+            // Prévient aussi les membres qui ne sont pas dans le salon en ce moment.
+            for (const user of await listActiveMembers(result.room.id)) notify(user.id, `Nouvelle question dans ${result.room.name} : ${question.label}`);
         });
 
         // Modération : membres excluables d'un salon, à la demande (choix du salon, après une exclusion).

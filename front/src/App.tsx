@@ -3,6 +3,7 @@ import { useAuth } from "./auth/auth-context";
 import AuthProvider from "./auth/AuthProvider";
 import SseProvider from "./realtime/SseProvider";
 import NewsFeed from "./components/NewsFeed";
+import Notifications from "./components/Notifications";
 import AdminPage from "./pages/AdminPage";
 import LoginPage from "./pages/LoginPage";
 import RoomsPage from "./pages/RoomsPage";
@@ -23,6 +24,7 @@ function AppRoutes() {
         <Route path="*" element={<Navigate to={page.path} replace />} />
       </Routes>
       <NewsFeed />
+      <Notifications />
     </>
   );
 }

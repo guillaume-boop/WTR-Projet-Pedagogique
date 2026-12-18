@@ -20,6 +20,9 @@ export type RoomExcluded = { room: string; reason: string };
 // Question fermée dont l'admin doit publier la bonne réponse (poussée sur le namespace /admin).
 export type QuestionAwaitingResult = { id: number; room: string; label: string; type: QuestionType; options: string[] };
 
+// Notification personnelle : event SSE "notification", jamais stockée.
+export type Notification = { text: string; createdAt: string };
+
 // Actualité : historique via GET /api/news, puis event SSE "news".
 export type NewsItem = { id: number; text: string; createdAt: string };
 
