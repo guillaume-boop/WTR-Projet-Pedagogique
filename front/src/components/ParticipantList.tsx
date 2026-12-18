@@ -1,13 +1,14 @@
-type Props = { users: string[]; myId: string | undefined; title?: string };
+import FlameIcon from "./FlameIcon";
 
-// Liste des connectés (ids ou pseudos), le mien marqué « (moi) ».
-export default function ParticipantList({ users, myId, title = "Connectés" }: Props) {
+type Props = { users: string[]; me: string };
+
+// Joueurs présents dans le salon : une flamme chacun, le sien entouré.
+export default function ParticipantList({ users, me }: Props) {
   return (
-    <>
-      <h3>{title}</h3>
-      <ul>
-        {users.map((id) => <li key={id}>{id === myId ? `${id} (moi)` : id}</li>)}
-      </ul>
-    </>
+    <ul className="players" aria-label="Présents dans le salon">
+      {users.map((name) => (
+        <li key={name} className={`player-chip${name === me ? " is-me" : ""}`}><FlameIcon /> {name}</li>
+      ))}
+    </ul>
   );
 }

@@ -13,16 +13,16 @@ export default function QuestionResultForm({ question, onPublish }: Props) {
   };
 
   return (
-    <form onSubmit={handleSubmit}>
-      [{question.room}] {question.label}{" "}
+    <form className="result-row" onSubmit={handleSubmit}>
+      <span className="result-label"><span className="muted">{question.room}</span> · {question.label}</span>
       {question.options.length > 0 ? (
-        <select value={value} onChange={(e) => setValue(e.target.value)}>
+        <select value={value} aria-label="Bonne réponse" onChange={(e) => setValue(e.target.value)}>
           {question.options.map((option) => <option key={option} value={option}>{option}</option>)}
         </select>
       ) : (
-        <input type={question.type === "NUMBER" ? "number" : "text"} required autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} />
+        <input type={question.type === "NUMBER" ? "number" : "text"} aria-label="Bonne réponse" required autoComplete="off" value={value} onChange={(e) => setValue(e.target.value)} />
       )}
-      <button type="submit">Publier le résultat</button>
+      <button type="submit" className="button-primary">Publier</button>
     </form>
   );
 }

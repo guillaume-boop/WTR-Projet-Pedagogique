@@ -6,6 +6,9 @@ export type RoomInfo = { name: string; status: "OPEN" | "IN_GAME" | "FINISHED" }
 export type RoomMessage = { room: string; from: string; text: string };
 export type PrivateMessage = { from: string; to: string; text: string };
 
+// Ligne de la discussion du salon : message, message privé, ou info du serveur (arrivée, départ, exclusion…).
+export type ChatLine = { kind: "message"; from: string; text: string } | { kind: "private"; from: string; to: string; text: string } | { kind: "info"; text: string };
+
 export type QuestionType = "NUMBER" | "BOOLEAN" | "OPTIONS" | "TEXT";
 
 // Vue du salon : la question et qui a voté, jamais les réponses.
