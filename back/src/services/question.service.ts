@@ -60,7 +60,7 @@ export const listQuestionsAwaitingResult = async (): Promise<QuestionAwaitingRes
 };
 
 // Enregistre la bonne réponse d'une question fermée, une seule fois (pas de correction possible).
-export const setQuestionAnswer = async (questionId: number, value: unknown): Promise<AckResponse<{ question: Question & { room: Room } }>> => {
+export const setQuestionAnswer = async (questionId: number, value: unknown): Promise<AckResponse<{ question: Question & { room: Room; answer: string } }>> => {
     const question = Number.isInteger(questionId) ? await db.question.findUnique({ where: { id: questionId }, include: { room: true } }) : null;
     if (!question) return fail("QUESTION_UNKNOWN");
     if (!question.closed) return fail("VOTE_NOT_CLOSED");
