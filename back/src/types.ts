@@ -1,5 +1,5 @@
 import type { DefaultEventsMap, Server, Socket } from "socket.io";
-import type { QuestionType, Role } from "./generated/prisma/client.js";
+import type { QuestionType, Role, RoomStatus } from "./generated/prisma/client.js";
 
 // Utilisateur connecté, tel que lu dans le token.
 export type AuthUser = { id: number; username: string; role: Role };
@@ -20,6 +20,16 @@ export type RoomMember = { username: string; connected: boolean };
 
 // Question fermée dont l'admin doit encore publier la bonne réponse.
 export type QuestionAwaitingResult = { id: number; room: string; label: string; type: QuestionType; options: string[] };
+
+// Tableau de bord admin (SSE, event "dashboard") : instantané complet à chaque envoi.
+export type RoomActivity = {
+    name: string;
+    status: RoomStatus;
+    present: string[];
+    playersInGame: number;
+    openQuestion: { label: string; closesAt: Date; votes: number; expectedVotes: number } | null;
+};
+export type Dashboard = { connectedUsers: number; rooms: RoomActivity[] };
 
 // Actualité poussée en SSE (event "news") et renvoyée par GET /api/news.
 export type NewsItem = { id: number; text: string; createdAt: Date };

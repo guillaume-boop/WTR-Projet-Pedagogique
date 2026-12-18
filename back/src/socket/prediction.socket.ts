@@ -1,4 +1,5 @@
 import { fail } from "../errors.js";
+import { requestDashboardUpdate } from "../services/dashboard.service.js";
 import { getPresence } from "../services/presence.service.js";
 import { castPrediction } from "../services/prediction.service.js";
 import type { AckResponse, AppServer, AppSocket } from "../types.js";
@@ -16,5 +17,6 @@ export const registerPredictionHandlers = (io: AppServer, socket: AppSocket) => 
         reply({ ok: true });
         // Le salon voit seulement qui a voté, jamais sa réponse.
         io.to(room.name).emit("prediction:voted", { questionId: result.question.id, username: user.username });
+        requestDashboardUpdate();
     });
 };

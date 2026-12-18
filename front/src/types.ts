@@ -20,6 +20,16 @@ export type RoomExcluded = { room: string; reason: string };
 // Question fermée dont l'admin doit publier la bonne réponse (poussée sur le namespace /admin).
 export type QuestionAwaitingResult = { id: number; room: string; label: string; type: QuestionType; options: string[] };
 
+// Tableau de bord admin : instantané complet poussé en SSE (event "dashboard").
+export type RoomActivity = {
+  name: string;
+  status: RoomInfo["status"];
+  present: string[];
+  playersInGame: number;
+  openQuestion: { label: string; closesAt: string; votes: number; expectedVotes: number } | null;
+};
+export type Dashboard = { connectedUsers: number; rooms: RoomActivity[] };
+
 // Notification personnelle : event SSE "notification", jamais stockée.
 export type Notification = { text: string; createdAt: string };
 

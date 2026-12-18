@@ -1,4 +1,5 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
+import { useSecondsLeft } from "../realtime/useSecondsLeft";
 import type { QuestionForRoom } from "../types";
 
 type Props = {
@@ -7,17 +8,6 @@ type Props = {
   myUsername: string;
   predictionMessage: string;
   onPrediction: (questionId: number, value: string) => void;
-};
-
-// Secondes restantes avant closesAt. Le chrono est tenu par le serveur :
-// le client ne fait qu'afficher le compte à rebours (aucune requête).
-const useSecondsLeft = (closesAt: string | undefined) => {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
-  return closesAt ? Math.max(0, Math.ceil((new Date(closesAt).getTime() - now) / 1000)) : 0;
 };
 
 // Question du salon : saisie selon le type, compte à rebours, qui a voté.

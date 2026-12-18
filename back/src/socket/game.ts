@@ -1,4 +1,5 @@
 import type { Question, Room } from "../generated/prisma/client.js";
+import { requestDashboardUpdate } from "../services/dashboard.service.js";
 import { splitPlayers } from "../services/game.service.js";
 import { publishNews } from "../services/news.service.js";
 import { notify } from "../services/notification.service.js";
@@ -26,6 +27,7 @@ export const resolveQuestion = async (io: AppServer, question: Question & { room
     }
     // Un seul survivant : vainqueur. Aucun : tout le monde s'est trompé, partie terminée sans vainqueur.
     await finishRoom(room.id);
+    requestDashboardUpdate();
     if (winners[0]) notify(winners[0].id, `Vous remportez ${room.name} !`);
     await publishNews(winners[0] ? `${winners[0].username} remporte ${room.name} !` : `Partie terminée dans ${room.name} : aucun survivant`);
     await pushRooms(io);

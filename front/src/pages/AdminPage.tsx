@@ -2,6 +2,7 @@ import { useEffect, useState, type FormEvent } from "react";
 import { ackText, NAMESPACES } from "../realtime/socket";
 import { useSocket } from "../realtime/useSocket";
 import type { AckResponse, QuestionAwaitingResult, QuestionForRoom, QuestionType, RoomInfo, RoomMember } from "../types";
+import AdminDashboard from "../components/AdminDashboard";
 import QuestionResultForm from "../components/QuestionResultForm";
 import RoomSelect from "../components/RoomSelect";
 
@@ -75,6 +76,8 @@ export default function AdminPage() {
   return (
     <section>
       <h2>Admin <small>{status}</small></h2>
+
+      <AdminDashboard />
 
       <h3>Poser une question</h3>
       <form onSubmit={handleCreate}>
