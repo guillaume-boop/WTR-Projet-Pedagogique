@@ -33,6 +33,7 @@ export default function AdminPage() {
   const [moderationRoom, setModerationRoom] = useState("");
   const [members, setMembers] = useState<RoomMember[]>([]);
   const [moderationFeedback, setModerationFeedback] = useState<Feedback>(null);
+  const [resetFeedback, setResetFeedback] = useState<Feedback>(null);
 
   useEffect(() => {
     const socket = connect(NAMESPACES.admin);
@@ -80,9 +81,18 @@ export default function AdminPage() {
       loadMembers(moderationRoom);
     });
 
+  // Outil de test : questions, pronos, inscriptions et exclusions du salon effacés ; les présents restent inscrits.
+  const resetRoom = (roomName: string) => {
+    if (!window.confirm(`Réinitialiser ${roomName} ? Questions, pronos, inscriptions et exclusions seront effacés.`)) return;
+    socketRef.current?.emit("room:reset", roomName, (response: AckResponse) => {
+      setResetFeedback(ackFeedback(response, () => `${roomName} réinitialisé`));
+      if (response.ok && roomName === moderationRoom) loadMembers(roomName);
+    });
+  };
+
   return (
     <div className="admin-page">
-      <AdminDashboard />
+      <AdminDashboard onReset={resetRoom} resetFeedback={resetFeedback} />
 
       <div className="admin-grid">
         <section className="panel">

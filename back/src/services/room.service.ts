@@ -32,6 +32,17 @@ export const markExcluded = async (userId: number, roomId: number, reason: strin
     return { ok: true };
 };
 
+// Outil de test admin : le salon repart à zéro (questions, pronos, inscriptions, exclusions).
+// Les comptes présents restent inscrits ; les messages sont gardés.
+export const resetRoom = (roomId: number, presentUserIds: number[]) =>
+    db.$transaction([
+        db.prediction.deleteMany({ where: { question: { roomId } } }),
+        db.question.deleteMany({ where: { roomId } }),
+        db.member.deleteMany({ where: { roomId } }),
+        db.member.createMany({ data: presentUserIds.map((userId) => ({ userId, roomId })) }),
+        db.room.update({ where: { id: roomId }, data: { status: "OPEN" } }),
+    ]);
+
 // Entrée dans un salon : refusée si exclu, ou si la partie a commencé et qu'on n'est pas inscrit.
 // Pendant les inscriptions, la première entrée inscrit le joueur ; un inscrit qui recharge revient.
 export const enterRoom = async (userId: number, name: unknown): Promise<AckResponse<{ room: Room }>> => {

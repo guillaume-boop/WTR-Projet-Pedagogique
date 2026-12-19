@@ -1,5 +1,5 @@
 window.AVANCEMENT = {
-  "maj": "2026-12-12",
+  "maj": "2026-12-19",
   "etapes": [
     {
       "id": "stack",
@@ -134,9 +134,9 @@ window.AVANCEMENT = {
       "titre": "Fil d'actualités + publication du résultat · SSE · 1 + 1 pts",
       "chap": ["ch-sse", "ch-http"],
       "items": [
-        { "t": "L'admin publie une actu simple (annonce, nouvelle question)", "ok": false },
-        { "t": "L'admin publie le résultat d'une question (choix de la bonne option)", "ok": false },
-        { "t": "Les users reçoivent les actus en temps réel", "ok": false }
+        { "t": "L'admin publie une actu simple (annonce, nouvelle question)", "ok": true },
+        { "t": "L'admin publie le résultat d'une question (choix de la bonne option)", "ok": true },
+        { "t": "Les users reçoivent les actus en temps réel", "ok": true }
       ]
     },
     {
@@ -144,11 +144,11 @@ window.AVANCEMENT = {
       "titre": "Réactions au résultat (côté serveur)",
       "chap": ["ch-sse", "ch-dest", "ch-orga"],
       "items": [
-        { "t": "Calcul des gagnants / perdants / absents à partir des pronos enregistrés", "ok": false },
-        { "t": "Gagnants : notification « bravo » (SSE)", "ok": false },
-        { "t": "Perdants et absents : exclusion automatique (même fonction que la modération)", "ok": false },
-        { "t": "Un seul survivant : actu « X remporte le salon » + notification au gagnant", "ok": false },
-        { "t": "Zéro survivant : partie terminée sans vainqueur, annoncée en actu", "ok": false }
+        { "t": "Calcul des gagnants / perdants / absents à partir des pronos enregistrés", "ok": true },
+        { "t": "Gagnants : notification « bravo » (SSE)", "ok": true },
+        { "t": "Perdants et absents : exclusion automatique (même fonction que la modération)", "ok": true },
+        { "t": "Un seul survivant : actu « X remporte le salon » + notification au gagnant", "ok": true },
+        { "t": "Zéro survivant : partie terminée sans vainqueur, annoncée en actu", "ok": true }
       ]
     },
     {
@@ -156,9 +156,9 @@ window.AVANCEMENT = {
       "titre": "Notifications · SSE · 2 pts",
       "chap": ["ch-sse"],
       "items": [
-        { "t": "Notification ciblée vers un seul utilisateur", "ok": false },
-        { "t": "Reçue quelle que soit la page", "ok": false },
-        { "t": "Cas couverts : bravo, exclusion, nouvelle question, vote bientôt fermé", "ok": false }
+        { "t": "Notification ciblée vers un seul utilisateur", "ok": true },
+        { "t": "Reçue quelle que soit la page", "ok": true },
+        { "t": "Cas couverts : bravo, exclusion, nouvelle question, vote bientôt fermé", "ok": true }
       ]
     },
     {
@@ -166,8 +166,8 @@ window.AVANCEMENT = {
       "titre": "Tableau de bord admin · SSE · 1 pt",
       "chap": ["ch-sse", "ch-dest"],
       "items": [
-        { "t": "Nombre d'utilisateurs connectés", "ok": false },
-        { "t": "Par salon : présents, nombre de pronos, temps restant", "ok": false }
+        { "t": "Nombre d'utilisateurs connectés", "ok": true },
+        { "t": "Par salon : présents, nombre de pronos, temps restant", "ok": true }
       ]
     },
     {
@@ -175,10 +175,10 @@ window.AVANCEMENT = {
       "titre": "Modération · WebSocket · 1 pt",
       "chap": ["ch-orga", "ch-dest"],
       "items": [
-        { "t": "Une seule fonction serveur « exclure(user, salon) »", "ok": false },
-        { "t": "Bouton d'exclusion manuelle pour l'admin (exigé par le sujet)", "ok": false },
-        { "t": "Exclu retiré immédiatement, ne peut plus écrire ni pronostiquer", "ok": false },
-        { "t": "Exclusion enregistrée en base (pas de retour dans le salon)", "ok": false }
+        { "t": "Une seule fonction serveur « exclure(user, salon) »", "ok": true },
+        { "t": "Bouton d'exclusion manuelle pour l'admin (exigé par le sujet)", "ok": true },
+        { "t": "Exclu retiré immédiatement, ne peut plus écrire ni pronostiquer", "ok": true },
+        { "t": "Exclusion enregistrée en base (pas de retour dans le salon)", "ok": true }
       ]
     },
     {
@@ -196,18 +196,20 @@ window.AVANCEMENT = {
       "id": "suivi",
       "titre": "Prêt pour le suivi de projet · 2 pts",
       "items": [
-        { "t": "Docker démarre, fonctionnalités faites montrables en direct", "ok": false }
+        { "t": "Docker démarre, fonctionnalités faites montrables en direct", "ok": true }
       ]
     },
     {
       "id": "bonus",
       "titre": "Autres bonus (messages privés : étape dédiée)",
       "items": [
-        { "t": "« En train d'écrire » · 0,5", "ok": false },
-        { "t": "Envoi d'images · 0,5", "ok": false },
-        { "t": "Reprise après coupure · 0,5", "ok": false },
+        { "t": "« En train d'écrire » · 0,5", "ok": true },
+        { "t": "Envoi d'images · 0,5", "ok": true },
+        { "t": "Reprise après coupure · 0,5", "ok": true },
         { "t": "Répartition en direct (idée perso, hors barème) : si ≥ 15 survivants, pour vrai/faux et options seulement, mode fixé à l'ouverture de la question", "ok": false },
         { "t": "Mode fantôme (idée perso, hors barème) : les éliminés restent dans le salon, voient le chat des joueurs et parlent entre eux ; les joueurs ne voient pas les fantômes (room séparée)", "ok": false },
+        { "t": "Bouton admin « Réinitialiser » un salon (outil de test, hors barème) : questions, pronos, inscriptions et exclusions effacés, refusé pendant un vote", "ok": true },
+        { "t": "Interface restylée (thème sombre, cartes de salon, pastilles de statut, hors barème)", "ok": true },
         { "t": "Site déployé · 1", "ok": false }
       ]
     },
@@ -215,9 +217,9 @@ window.AVANCEMENT = {
       "id": "readme",
       "titre": "README",
       "items": [
-        { "t": "Prénom, NOM, classe de chaque membre", "ok": false },
-        { "t": "Installation et lancement en local, création du .env", "ok": false },
-        { "t": "Chargement des fixtures + identifiants des comptes de test", "ok": false },
+        { "t": "Prénom, NOM, classe de chaque membre", "ok": true },
+        { "t": "Installation et lancement en local, création du .env", "ok": true },
+        { "t": "Chargement des fixtures + identifiants des comptes de test", "ok": true },
         { "t": "URL du site déployé", "ok": false }
       ]
     },

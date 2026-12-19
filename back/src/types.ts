@@ -15,6 +15,9 @@ export type AckResponse<Data extends object = Record<never, never>> = ({ ok: tru
 // Ce que voit le salon d'une question : jamais le choix de chacun, seulement qui a voté.
 export type QuestionForRoom = { id: number; label: string; type: QuestionType; options: string[]; closesAt: Date; votedUsernames: string[] };
 
+// Message du salon (event "room:message", et rattrapage après une coupure).
+export type RoomMessage = { id: number; room: string; from: string; text: string };
+
 // Membre d'un salon vu par l'admin pour la modération.
 export type RoomMember = { username: string; connected: boolean };
 
