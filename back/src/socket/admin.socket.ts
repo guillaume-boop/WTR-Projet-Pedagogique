@@ -2,12 +2,13 @@ import { requireAdmin } from "../auth/socket-auth.js";
 import { db } from "../db.js";
 import { fail } from "../errors.js";
 import type { Question } from "../generated/prisma/client.js";
-import { getUsernamesInRoom } from "../services/presence.service.js";
+import { getUserIdsInRoom, getUsernamesInRoom } from "../services/presence.service.js";
 import { requestDashboardUpdate } from "../services/dashboard.service.js";
 import { notify } from "../services/notification.service.js";
 import {
     CLOSING_REMINDER_SECONDS,
     createQuestion,
+    findOpenQuestion,
     findOpenQuestions,
     listMembersWithoutPrediction,
     listQuestionsAwaitingResult,
@@ -15,7 +16,7 @@ import {
     scheduleClosingReminder,
     toQuestionForRoom,
 } from "../services/question.service.js";
-import { findRoomByName, listActiveMembers, listRooms } from "../services/room.service.js";
+import { findRoomByName, listActiveMembers, listRooms, resetRoom } from "../services/room.service.js";
 import type { AckResponse, AppServer, QuestionForRoom, RoomMember } from "../types.js";
 import { onWithAck } from "../utils/ack.js";
 import { pushRooms } from "./game.js";
@@ -86,6 +87,20 @@ export const registerAdminSocket = (io: AppServer) => {
             const user = typeof username === "string" ? await db.user.findUnique({ where: { username } }) : null;
             if (!user) return reply(fail("MEMBER_UNKNOWN"));
             reply(await excludeFromRoom(io, user, room, MANUAL_EXCLUSION_REASON));
+        });
+
+        // Outil de test : remet le salon à zéro. Refusé pendant un vote (son chrono tourne encore).
+        onWithAck<AckResponse>(socket, "room:reset", async (roomName, reply) => {
+            const room = await findRoomByName(roomName);
+            if (!room) return reply(fail("ROOM_UNKNOWN"));
+            if (await findOpenQuestion(room.id)) return reply(fail("VOTE_IN_PROGRESS"));
+            await resetRoom(room.id, getUserIdsInRoom(room.id));
+            reply({ ok: true });
+            io.to(room.name).emit("room:reset");
+            io.to(room.name).emit("room:info", `Salon ${room.name} réinitialisé`);
+            void pushRooms(io);
+            void pushQuestionsAwaitingResult(io);
+            requestDashboardUpdate();
         });
 
         socket.on("disconnect", (reason) => console.log("[admin] Admin parti :", socket.data.user.username, `(${reason})`));

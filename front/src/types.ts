@@ -3,11 +3,16 @@ export type AuthUser = { id: number; username: string; role: "USER" | "ADMIN" };
 
 export type RoomInfo = { name: string; status: "OPEN" | "IN_GAME" | "FINISHED" };
 
-export type RoomMessage = { room: string; from: string; text: string };
+export type RoomMessage = { id: number; room: string; from: string; text: string };
+export type RoomImage = { from: string; type: string; data: ArrayBuffer };
 export type PrivateMessage = { from: string; to: string; text: string };
 
-// Ligne de la discussion du salon : message, message privé, ou info du serveur (arrivée, départ, exclusion…).
-export type ChatLine = { kind: "message"; from: string; text: string } | { kind: "private"; from: string; to: string; text: string } | { kind: "info"; text: string };
+// Ligne de la discussion du salon : message, image, message privé, ou info du serveur (arrivée, départ, exclusion…).
+export type ChatLine =
+  | { kind: "message"; from: string; text: string }
+  | { kind: "image"; from: string; src: string }
+  | { kind: "private"; from: string; to: string; text: string }
+  | { kind: "info"; text: string };
 
 export type QuestionType = "NUMBER" | "BOOLEAN" | "OPTIONS" | "TEXT";
 

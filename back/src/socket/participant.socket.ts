@@ -4,7 +4,9 @@ import { listRooms } from "../services/room.service.js";
 import type { AppServer } from "../types.js";
 import { registerPrivateMessageHandlers } from "./private-message.socket.js";
 import { registerPredictionHandlers } from "./prediction.socket.js";
+import { registerImageHandlers } from "./image.socket.js";
 import { registerRoomHandlers } from "./room.socket.js";
+import { registerTypingHandlers } from "./typing.socket.js";
 
 // Room propre à un compte : tous ses onglets (messages privés, exclusion…).
 export const userRoom = (userId: number) => `user:${userId}`;
@@ -24,6 +26,8 @@ export const registerParticipantSocket = (io: AppServer) => {
         registerRoomHandlers(io, socket);
         registerPredictionHandlers(io, socket);
         registerPrivateMessageHandlers(io, socket);
+        registerTypingHandlers(io, socket);
+        registerImageHandlers(io, socket);
         socket.emit("rooms", await listRooms());
     });
 };

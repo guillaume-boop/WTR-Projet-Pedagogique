@@ -24,6 +24,8 @@ export const ERRORS = {
     RESULT_ALREADY_PUBLISHED: "Résultat déjà publié",
     MEMBER_UNKNOWN: "Ce joueur n'est pas membre de ce salon",
     ALREADY_EXCLUDED: "Ce joueur est déjà exclu de ce salon",
+    IMAGE_INVALID: "Image refusée : PNG, JPEG, GIF ou WebP, 1 Mo maximum",
+    VOTE_IN_PROGRESS: "Vote en cours dans ce salon : attendez sa fermeture",
 } as const;
 
 export type ErrorCode = keyof typeof ERRORS;

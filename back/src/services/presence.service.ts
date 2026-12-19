@@ -26,4 +26,7 @@ export const clearRoomForUser = (userId: number, roomId: number) => {
     for (const presence of presenceBySocketId.values()) if (presence.user.id === userId && presence.room?.id === roomId) presence.room = null;
 };
 
+// Comptes présents dans le salon, sans doublon : ceux qu'une réinitialisation garde inscrits.
+export const getUserIdsInRoom = (roomId: number) => [...new Set(presencesInRoom(roomId).map((presence) => presence.user.id))];
+
 export const findUserInRoom = (roomId: number, username: unknown) => presencesInRoom(roomId).find((presence) => presence.user.username === username)?.user;

@@ -7,7 +7,7 @@ import { isActiveMember } from "./room.service.js";
 
 // Valide le prono puis l'enregistre, ou renvoie la raison du refus.
 // Un prono par compte et par question (clé primaire) : recharger la page ne permet pas de revoter.
-export const castPrediction = async (userId: number, roomId: number, request: unknown): Promise<AckResponse<{ question: Question }>> => {
+export const castPrediction = async (userId: number, roomId: number, request: unknown): Promise<AckResponse<{ question: Question; value: string }>> => {
     const { questionId, value } = (request ?? {}) as { questionId?: unknown; value?: unknown };
     const question = typeof questionId === "number" ? await db.question.findUnique({ where: { id: questionId } }) : null;
     if (!question) return fail("QUESTION_UNKNOWN");
@@ -19,5 +19,8 @@ export const castPrediction = async (userId: number, roomId: number, request: un
     if (await db.prediction.findUnique({ where: { questionId_userId: { questionId: question.id, userId } } })) return fail("ALREADY_VOTED");
 
     await db.prediction.create({ data: { questionId: question.id, userId, value: trimmedValue } });
-    return { ok: true, question };
+    return { ok: true, question, value: trimmedValue };
 };
+
+// Prono déjà enregistré de ce compte : renvoyé à l'onglet qui (re)rejoint le salon.
+export const findPrediction = (questionId: number, userId: number) => db.prediction.findUnique({ where: { questionId_userId: { questionId, userId } } });
